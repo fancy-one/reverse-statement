@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover, maximum-scale=1.0">
+<meta name="theme-color" content="#FF7B7C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="反转记账">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>🐱</text></svg>">
+<title>反转记账 — 猫猫帮你管住钱包 🐱</title>
+<style>
+/* ============================================================
+   反转记账 V3 — 猫猫主题 · 温暖奶油系
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  /* Light theme — warm cream */
+  --bg: #FFF5F0;
+  --bg-soft: #FFF0E8;
+  --surface: #FFFFFF;
+  --surface-hover: #FFF5F2;
+  --surface-glass: rgba(255,255,255,0.85);
+  --primary: #FF7B7C;
+  --primary-light: #FFB3B4;
+  --primary-glow: rgba(255,123,124,0.25);
+  --primary-dim: #E8696A;
+  --accent-gold: #FFB347;
+  --accent-gold-light: #FFD089;
+  --accent-purple: #C4A8D4;
+  --accent-mint: #8ECEC9;
+  --danger: #FF8A80;
+  --danger-glow: rgba(255,138,128,0.2);
+  --text: #4A3535;
+  --text-secondary: #8B7373;
+  --text-muted: #BAAAA5;
+  --border: rgba(180,150,150,0.12);
+  --border-active: rgba(255,123,124,0.35);
+  --shadow-sm: 0 2px 12px rgba(180,140,130,0.12);
+  --shadow-md: 0 6px 24px rgba(180,140,130,0.16);
+  --shadow-glow: 0 0 36px var(--primary-glow);
+  --font-mono: 'SF Mono','Cascadia Code','Consolas',monospace;
+  --radius-xl: 24px;
+  --radius-lg: 18px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* Dark theme — warm purple night */
+[data-theme="dark"] {
+  --bg: #2D2438;
+  --bg-soft: #352B40;
+  --surface: #3D324A;
+  --surface-hover: #443750;
+  --surface-glass: rgba(61,50,74,0.85);
+  --primary: #FF8FA3;
+  --primary-light: #FFB8C4;
+  --primary-glow: rgba(255,143,163,0.2);
+  --primary-dim: #E87A8E;
+  --accent-gold: #FFB347;
+  --accent-gold-light: #FFD089;
+  --accent-purple: #C4A8D4;
+  --accent-mint: #8ECEC9;
+  --danger: #FF8A80;
+  --text: #F0E6E0;
+  --text-secondary: #C4B5B0;
+  --text-muted: #8B7D82;
+  --border: rgba(255,220,210,0.08);
+  --border-active: rgba(255,143,163,0.3);
+  --shadow-sm: 0 2px 12px rgba(0,0,0,0.2);
+  --shadow-md: 0 6px 24px rgba(0,0,0,0.3);
+  --shadow-glow: 0 0 36px var(--primary-glow);
+}
+
+html, body {
+  height: 100%; overflow: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg); color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none; -webkit-user-select: none;
+}
+
+#app {
+  max-width: 500px; height: 100vh; height: 100dvh;
+  margin: 0 auto; display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+  background: var(--bg);
+}
+
+/* Canvas background — petals */
+#particle-canvas {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0.7;
+}
+
+/* ============================================================
+   Header
+   ============================================================ */
+#app-header {
+  position: relative; z-index: 10;
+  padding: 14px 18px 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  background: var(--surface-glass);
+  border-bottom: 1px solid var(--border);
+}
+.header-left { display: flex; align-items: center; gap: 8px; }
+.header-logo {
+  font-size: 19px; font-weight: 800; letter-spacing: 0.3px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.header-level {
+  font-size: 10px; padding: 3px 10px; border-radius: 12px;
+  background: var(--bg-soft); border: 1px solid var(--border);
+  color: var(--text-secondary); cursor: pointer; font-weight: 600;
+  transition: var(--transition);
+}
+.header-level:active { background: var(--primary-glow); }
+
+.header-right { display: flex; align-items: center; gap: 8px; }
+.streak-badge {
+  font-size: 11px; color: var(--accent-gold); padding: 4px 10px;
+  border-radius: 12px; font-weight: 700; display: flex; align-items: center; gap: 4px;
+  background: rgba(255,179,71,0.08); border: 1px solid rgba(255,179,71,0.15);
+}
+.theme-toggle {
+  width: 32px; height: 32px; border-radius: 50%; cursor: pointer;
+  font-size: 16px; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-soft); border: 1px solid var(--border); transition: var(--transition);
+}
+.theme-toggle:active { transform: scale(0.9); }
+
+/* ============================================================
+   Main Content
+   ============================================================ */
+main {
+  position: relative; z-index: 5; flex: 1; overflow-y: auto; overflow-x: hidden;
+  padding: 0 16px 12px; -webkit-overflow-scrolling: touch; scroll-behavior: smooth;
+}
+main::-webkit-scrollbar { display: none; }
+
+.page { display: none; animation: pageIn 0.35s cubic-bezier(0.4,0,0.2,1); }
+.page.active { display: block; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ============================================================
+   Bottom Nav — Floating pill style
+   ============================================================ */
+#bottom-nav {
+  position: relative; z-index: 10; flex-shrink: 0;
+  display: flex; justify-content: space-around; align-items: center;
+  margin: 0 12px 8px; padding: 6px 6px max(6px, env(safe-area-inset-bottom));
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  background: var(--surface-glass); border: 1px solid var(--border);
+  border-radius: 22px; box-shadow: var(--shadow-sm);
+}
+
+.nav-item {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  padding: 6px 8px; border-radius: 16px; cursor: pointer;
+  transition: all var(--transition); color: var(--text-muted);
+  font-size: 10px; font-weight: 600; position: relative; min-width: 52px;
+}
+.nav-item .nav-icon { font-size: 21px; line-height: 1; transition: transform var(--transition); }
+.nav-item.active { color: var(--primary); }
+.nav-item.active .nav-icon { transform: translateY(-2px); }
+.nav-item::after {
+  content: ''; position: absolute; bottom: -2px; width: 4px; height: 4px;
+  border-radius: 50%; background: var(--primary); opacity: 0; transition: opacity var(--transition);
+}
+.nav-item.active::after { opacity: 1; }
+
+/* ============================================================
+   Card base
+   ============================================================ */
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+  transition: all var(--transition);
+}
+.card:active { transform: scale(0.985); box-shadow: var(--shadow-md); }
+
+/* ============================================================
+   TAB 0: Home
+   ============================================================ */
+.hero-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
+}
+.hero-stat {
+  text-align: center; padding: 18px 12px; position: relative; overflow: hidden; cursor: pointer;
+}
+.hero-stat::after {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(circle at center, var(--primary-glow) 0%, transparent 70%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.hero-stat:active::after { opacity: 0.5; }
+.hero-stat .val {
+  font-size: 28px; font-weight: 900; font-family: var(--font-mono);
+  color: var(--primary); position: relative; z-index: 2;
+}
+.hero-stat .lbl {
+  font-size: 11px; color: var(--text-secondary); margin-top: 2px;
+  position: relative; z-index: 2; font-weight: 500;
+}
+
+/* Main resist button — warm coral with paw vibe */
+.btn-hero-wrap {
+  display: flex; justify-content: center; margin: 12px 0 12px;
+  position: relative;
+}
+#btn-resist {
+  position: relative; width: 144px; height: 144px; border-radius: 50%;
+  border: none; cursor: pointer; font-size: 22px; font-weight: 900;
+  color: #fff; letter-spacing: 2px; outline: none;
+  background: radial-gradient(circle at 35% 30%, #FFB3B4, #FF7B7C 45%, #E8696A 100%);
+  box-shadow: 0 0 50px var(--primary-glow), 0 8px 32px rgba(255,123,124,0.2), inset 0 -3px 6px rgba(0,0,0,0.08);
+  transition: transform 0.12s, box-shadow 0.12s;
+  animation: heroPulse 2.8s ease-in-out infinite;
+  -webkit-tap-highlight-color: transparent;
+}
+#btn-resist::before {
+  content: ''; position: absolute; top: 12%; left: 28%; width: 44%; height: 25%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.4) 0%, transparent 70%);
+  border-radius: 50%; pointer-events: none;
+}
+/* Cat ear decoration on button */
+#btn-resist::after {
+  content: '🐾'; position: absolute; top: -18px; right: 8px;
+  font-size: 22px; animation: pawBounce 1.5s ease-in-out infinite; pointer-events: none;
+}
+@keyframes pawBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+#btn-resist:active {
+  transform: scale(0.88);
+  box-shadow: 0 0 80px var(--primary-glow), 0 4px 20px rgba(255,123,124,0.3);
+}
+@keyframes heroPulse {
+  0%, 100% { box-shadow: 0 0 50px var(--primary-glow), 0 8px 32px rgba(255,123,124,0.2), inset 0 -3px 6px rgba(0,0,0,0.08); }
+  50% { box-shadow: 0 0 70px rgba(255,123,124,0.35), 0 8px 40px rgba(255,123,124,0.25), inset 0 -3px 6px rgba(0,0,0,0.08); }
+}
+
+.hero-subtitle {
+  text-align: center; font-size: 13px; color: var(--text-secondary);
+  margin-bottom: 16px; font-style: italic; letter-spacing: 0.3px;
+}
+
+/* Weekly chart */
+.weekly-chart {
+  display: flex; gap: 5px; align-items: flex-end; justify-content: center;
+  padding: 14px 12px; height: 80px; margin-bottom: 12px;
+}
+.weekly-bar {
+  flex: 1; border-radius: 8px 8px 3px 3px; min-height: 3px; position: relative;
+  background: linear-gradient(180deg, var(--primary), var(--primary-light));
+  transition: height 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.weekly-bar .bar-label {
+  position: absolute; bottom: -17px; left: 50%; transform: translateX(-50%);
+  font-size: 9px; color: var(--text-muted); white-space: nowrap;
+}
+
+/* Daily Detox */
+.detox-card {
+  padding: 16px; margin-bottom: 14px; position: relative; overflow: hidden;
+  border-left: 4px solid var(--accent-purple);
+}
+.detox-card .detox-label {
+  font-size: 10px; color: var(--accent-purple); font-weight: 700;
+  letter-spacing: 2px; text-transform: uppercase; margin-bottom: 6px;
+}
+.detox-card .detox-text {
+  font-size: 14px; line-height: 1.7; color: var(--text);
+}
+.detox-card .detox-share {
+  margin-top: 8px; font-size: 11px; color: var(--accent-purple);
+  cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+}
+
+/* Section label */
+.section-label {
+  font-size: 13px; font-weight: 700; color: var(--text-secondary);
+  margin: 16px 0 10px; display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+.empty-state {
+  text-align: center; padding: 36px 20px; color: var(--text-muted);
+  font-size: 13px; line-height: 2;
+}
+.empty-icon { font-size: 48px; display: block; margin-bottom: 8px; }
+
+.record-row {
+  display: flex; align-items: center; gap: 12px; padding: 14px;
+  margin-bottom: 8px; animation: pageIn 0.3s ease;
+}
+.record-emoji {
+  width: 42px; height: 42px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 22px;
+  background: var(--bg-soft); flex-shrink: 0;
+}
+.record-body { flex: 1; min-width: 0; }
+.record-body .title { font-size: 14px; font-weight: 600; }
+.record-body .meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.record-cash {
+  font-size: 18px; font-weight: 900; font-family: var(--font-mono);
+  color: var(--primary); white-space: nowrap;
+}
+
+/* Undo bar */
+.undo-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; margin-bottom: 8px; border-radius: var(--radius-md);
+  background: rgba(255,179,71,0.1); border: 1px solid rgba(255,179,71,0.25);
+  animation: pageIn 0.3s ease; font-size: 13px;
+}
+.undo-btn {
+  background: none; border: none; color: var(--accent-gold); font-weight: 700;
+  cursor: pointer; font-size: 13px; padding: 4px 10px;
+}
+
+/* ============================================================
+   TAB 1: Calculator
+   ============================================================ */
+.salary-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 16px; margin-bottom: 14px; cursor: pointer;
+}
+.salary-bar .left { font-size: 13px; color: var(--text-secondary); }
+.salary-bar .right { font-size: 20px; font-weight: 800; color: var(--accent-gold); font-family: var(--font-mono); }
+
+.calc-input-box { padding: 18px; margin-bottom: 12px; }
+.calc-input-box label { font-size: 12px; color: var(--text-secondary); display: block; margin-bottom: 8px; font-weight: 600; }
+.calc-input-box input {
+  width: 100%; padding: 12px; border-radius: var(--radius-sm);
+  background: var(--bg-soft); border: 1.5px solid var(--border);
+  color: var(--text); font-size: 15px; outline: none; font-family: inherit;
+  transition: border-color var(--transition);
+}
+.calc-input-box input:focus { border-color: var(--primary); }
+
+.calc-output {
+  padding: 20px; margin-bottom: 14px; text-align: center; display: none;
+  background: linear-gradient(135deg, rgba(255,138,128,0.06), rgba(255,138,128,0.02));
+  border: 1px solid rgba(255,138,128,0.2);
+}
+.calc-output.show { display: block; animation: pageIn 0.35s ease; }
+.calc-output .big-num {
+  font-size: 44px; font-weight: 900; font-family: var(--font-mono);
+  color: var(--danger); line-height: 1;
+}
+.calc-output .big-num .unit { font-size: 17px; font-weight: 600; }
+.calc-output .desc-text { font-size: 14px; color: #C4908A; margin: 12px 0; line-height: 1.7; }
+.calc-output .mini-stats { display: flex; gap: 6px; margin-top: 12px; }
+.calc-output .mini-stat {
+  flex: 1; padding: 10px 6px; border-radius: var(--radius-xs);
+  background: rgba(255,138,128,0.06); font-size: 10px; color: #C4908A;
+}
+.calc-output .mini-stat strong { display: block; font-size: 16px; color: var(--danger); margin-bottom: 2px; }
+
+.btn-cooldown {
+  width: 100%; padding: 13px; margin-top: 10px; border-radius: var(--radius-md);
+  background: transparent; border: 2px solid var(--danger); color: var(--danger);
+  font-size: 14px; font-weight: 700; cursor: pointer; transition: all var(--transition);
+}
+.btn-cooldown:active { background: var(--danger); color: #fff; }
+.btn-cooldown.locked {
+  border-color: var(--accent-gold); color: var(--accent-gold);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+
+.preset-row { margin-top: 16px; }
+.preset-row .label { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; }
+.preset-tag {
+  display: inline-block; padding: 7px 13px; margin: 0 6px 8px 0;
+  border-radius: 18px; font-size: 12px; cursor: pointer; font-weight: 500;
+  background: var(--bg-soft); border: 1.5px solid var(--border);
+  color: var(--text-secondary); transition: all var(--transition);
+}
+.preset-tag:active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* ============================================================
+   🐱 CSS CAT CHARACTER
+   ============================================================ */
+.cat-avatar-wrap {
+  display: flex; align-items: center; gap: 6px;
+}
+.cat-face {
+  position: relative; width: 52px; height: 52px; flex-shrink: 0;
+}
+/* Cat body — round face */
+.cat-face-inner {
+  position: absolute; width: 48px; height: 44px;
+  background: linear-gradient(180deg, #FFF5E6, #FFE4CC);
+  border-radius: 50%; top: 4px; left: 2px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+}
+/* Ears */
+.cat-ear {
+  position: absolute; width: 0; height: 0;
+  border-left: 8px solid transparent; border-right: 8px solid transparent;
+  border-bottom: 14px solid #FFF5E6;
+}
+.cat-ear.left { top: -2px; left: 4px; transform: rotate(-15deg); }
+.cat-ear.right { top: -2px; right: 4px; transform: rotate(15deg); }
+.cat-ear::after {
+  content: ''; position: absolute; top: 4px; left: -5px;
+  border-left: 5px solid transparent; border-right: 5px solid transparent;
+  border-bottom: 9px solid #FFCCCC;
+}
+/* Eyes */
+.cat-eyes { position: absolute; top: 16px; left: 8px; right: 8px; display: flex; justify-content: space-around; }
+.cat-eye {
+  width: 10px; height: 11px; background: #3D2B2B; border-radius: 50%;
+  position: relative; transition: all 0.3s;
+}
+.cat-eye::after {
+  content: ''; position: absolute; width: 3px; height: 3px; background: #fff;
+  border-radius: 50%; top: 2px; left: 2px;
+}
+/* Nose */
+.cat-nose {
+  position: absolute; top: 26px; left: 50%; transform: translateX(-50%);
+  width: 6px; height: 5px; background: #FFAAAA; border-radius: 50%;
+}
+/* Mouth */
+.cat-mouth {
+  position: absolute; top: 30px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 8px; border-bottom: 2px solid #C4A8A8; border-radius: 0 0 8px 8px;
+  transition: all 0.3s;
+}
+/* Whiskers */
+.cat-whisker {
+  position: absolute; height: 1px; background: #D4C4C0;
+}
+.cat-whisker.l1 { top: 26px; left: -4px; width: 12px; transform: rotate(-10deg); }
+.cat-whisker.l2 { top: 28px; left: -4px; width: 10px; transform: rotate(5deg); }
+.cat-whisker.r1 { top: 26px; right: -4px; width: 12px; transform: rotate(10deg); }
+.cat-whisker.r2 { top: 28px; right: -4px; width: 10px; transform: rotate(-5deg); }
+
+/* Cat expressions — controlled by data attribute */
+.cat-face[data-mood="happy"] .cat-eye { height: 4px; border-radius: 0 0 5px 5px; background: #3D2B2B; margin-top: 4px; }
+.cat-face[data-mood="happy"] .cat-eye::after { display: none; }
+.cat-face[data-mood="happy"] .cat-mouth { width: 18px; height: 10px; border-bottom-width: 2.5px; }
+
+.cat-face[data-mood="smug"] .cat-eye { height: 5px; border-radius: 0; margin-top: 2px; }
+.cat-face[data-mood="smug"] .cat-mouth { width: 10px; border-radius: 0; border-bottom: none; border-left: 2px solid #C4A8A8; height: 6px; transform: translateX(-50%) rotate(10deg); }
+
+.cat-face[data-mood="angry"] .cat-eye { width: 11px; height: 11px; background: #FF5252; }
+.cat-face[data-mood="angry"] .cat-eye::after { background: #FFB3B3; }
+.cat-face[data-mood="angry"] .cat-mouth { width: 20px; height: 2px; border-bottom: none; background: #C4A8A8; border-radius: 0; }
+.cat-face[data-mood="angry"] .cat-ear { border-bottom-color: #FFE8E8; }
+.cat-face[data-mood="angry"] .cat-face-inner { background: linear-gradient(180deg, #FFEEEE, #FFE0E0); }
+
+.cat-face[data-mood="wow"] .cat-eye { width: 12px; height: 12px; }
+.cat-face[data-mood="wow"] .cat-mouth { width: 10px; height: 10px; border-radius: 50%; border-bottom: none; background: #C4A8A8; }
+
+.cat-face[data-mood="sleep"] .cat-eye { height: 2px; border-radius: 0; background: #C4A8A8; margin-top: 4px; }
+.cat-face[data-mood="sleep"] .cat-eye::after { display: none; }
+.cat-face[data-mood="sleep"] .cat-mouth { width: 8px; height: 8px; border-radius: 50%; border-bottom: 1px solid #C4A8A8; }
+
+/* Zzz for sleep */
+.cat-zzz {
+  position: absolute; top: -8px; right: -12px; font-size: 12px;
+  color: var(--accent-purple); display: none; animation: zzzFloat 1.5s ease-out infinite;
+}
+.cat-face[data-mood="sleep"] .cat-zzz { display: block; }
+@keyframes zzzFloat {
+  0% { opacity: 0; transform: translateY(0); }
+  50% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-16px); }
+}
+
+/* Heart for achievement */
+.cat-hearts {
+  position: absolute; top: -10px; right: -6px; font-size: 10px;
+  display: none; animation: heartPop 0.8s ease-out infinite;
+}
+.cat-face[data-mood="wow"] .cat-hearts { display: block; }
+@keyframes heartPop {
+  0%, 100% { transform: scale(0.8); opacity: 0.6; }
+  50% { transform: scale(1.4); opacity: 1; }
+}
+
+/* ============================================================
+   TAB 2: AI Cat Advisor
+   ============================================================ */
+.ai-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px; padding: 4px 0;
+}
+.ai-intro { font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+.ai-intro strong { color: var(--primary); }
+
+.snark-slider-row {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  padding: 12px 14px;
+}
+.snark-slider-row .emoji { font-size: 20px; }
+.snark-slider-row input[type=range] {
+  flex: 1; -webkit-appearance: none; height: 6px; border-radius: 3px;
+  background: linear-gradient(90deg, #8ECEC9, #FFB347, #FF7B7C); outline: none;
+}
+.snark-slider-row input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+  background: #fff; border: 2.5px solid var(--primary); cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.chat-area { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; max-height: 42vh; overflow-y: auto; padding-right: 4px; }
+.chat-area::-webkit-scrollbar { display: none; }
+
+.chat-bubble {
+  max-width: 84%; padding: 12px 14px; border-radius: 18px;
+  font-size: 14px; line-height: 1.6; animation: pageIn 0.3s ease;
+}
+.chat-bubble.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dim));
+  color: #fff; border-bottom-right-radius: 6px;
+}
+.chat-bubble.ai {
+  align-self: flex-start;
+  background: var(--surface); border: 1px solid var(--border);
+  border-bottom-left-radius: 6px; box-shadow: var(--shadow-sm);
+}
+.chat-bubble .bubble-time { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+.chat-bubble.user .bubble-time { color: rgba(255,255,255,0.7); }
+
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input {
+  flex: 1; padding: 12px 14px; border-radius: 24px;
+  background: var(--bg-soft); border: 1.5px solid var(--border);
+  color: var(--text); font-size: 14px; outline: none; font-family: inherit;
+  transition: border-color var(--transition);
+}
+.chat-input-row input:focus { border-color: var(--primary); }
+.chat-input-row button {
+  width: 44px; height: 44px; border-radius: 50%; border: none;
+  background: var(--primary); color: #fff; font-size: 18px;
+  cursor: pointer; transition: all var(--transition); flex-shrink: 0;
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+.chat-input-row button:active { transform: scale(0.9); }
+
+.pingti-bar {
+  margin-top: 8px; padding: 10px 14px; border-radius: var(--radius-md);
+  background: rgba(255,179,71,0.08); border: 1.5px dashed rgba(255,179,71,0.3);
+  font-size: 12px; color: var(--accent-gold); cursor: pointer; display: none;
+}
+.pingti-bar.show { display: block; animation: pageIn 0.3s ease; }
+
+/* ============================================================
+   TAB 3: Wishes
+   ============================================================ */
+.wish-card { padding: 18px; margin-bottom: 12px; position: relative; }
+.wish-card .top-row {
+  display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;
+}
+.wish-card .wish-title { font-size: 16px; font-weight: 700; }
+.wish-card .wish-numbers { text-align: right; }
+.wish-card .wish-numbers .current { font-size: 17px; font-weight: 800; font-family: var(--font-mono); color: var(--primary); }
+.wish-card .wish-numbers .target { font-size: 11px; color: var(--text-muted); }
+.wish-progress-outer {
+  height: 10px; background: var(--bg-soft); border-radius: 5px;
+  overflow: hidden; margin-bottom: 8px;
+}
+.wish-progress-inner {
+  height: 100%; border-radius: 5px; position: relative;
+  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  transition: width 0.7s cubic-bezier(0.4,0,0.2,1);
+}
+.wish-progress-inner::after {
+  content: ''; position: absolute; right: 0; top: 0; width: 18px; height: 100%;
+  background: rgba(255,255,255,0.35); border-radius: 50%;
+  animation: shimmer 2s infinite;
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.2; }
+  50% { opacity: 0.7; }
+}
+.wish-card .bottom-row {
+  display: flex; justify-content: space-between; font-size: 11px; color: var(--text-muted);
+}
+.wish-card .delete-wish {
+  position: absolute; top: 12px; right: 12px; width: 26px; height: 26px;
+  border-radius: 50%; background: rgba(255,138,128,0.1); border: none;
+  color: var(--text-muted); cursor: pointer; font-size: 14px;
+  display: none; align-items: center; justify-content: center;
+}
+.wish-card:hover .delete-wish { display: flex; }
+
+.btn-add {
+  width: 100%; padding: 15px; border-radius: var(--radius-md);
+  background: transparent; border: 2px dashed var(--border);
+  color: var(--text-secondary); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: all var(--transition); margin-top: 6px;
+}
+.btn-add:active { border-color: var(--primary); color: var(--primary); }
+
+/* ============================================================
+   TAB 4: Vault
+   ============================================================ */
+.vault-hero {
+  padding: 28px 20px; text-align: center; margin-bottom: 16px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, rgba(255,123,124,0.04), rgba(255,179,71,0.04));
+  border: 1px solid rgba(255,123,124,0.12);
+  border-radius: var(--radius-xl);
+}
+.vault-hero::before {
+  content: ''; position: absolute; top: -30%; right: -20%; width: 200px; height: 200px;
+  background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%); pointer-events: none;
+}
+.vault-hero .label { font-size: 11px; color: var(--primary); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; position: relative; }
+.vault-hero .balance { font-size: 48px; font-weight: 900; font-family: var(--font-mono); color: var(--primary); margin: 8px 0; position: relative; }
+.vault-hero .motto { font-size: 13px; color: var(--text-secondary); position: relative; }
+
+.vault-stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+.vault-stat-item { padding: 14px 10px; text-align: center; }
+.vault-stat-item .num { font-size: 20px; font-weight: 800; font-family: var(--font-mono); color: var(--accent-gold); }
+.vault-stat-item .tag { font-size: 10px; color: var(--text-muted); margin-top: 4px; }
+
+.chart-container { margin-bottom: 16px; padding: 16px; position: relative; }
+.chart-container canvas { width: 100%; height: 200px; display: block; }
+
+/* ============================================================
+   Achievements Page
+   ============================================================ */
+.rank-card {
+  padding: 20px; text-align: center; margin-bottom: 16px;
+  background: linear-gradient(135deg, rgba(255,179,71,0.06), rgba(255,179,71,0.02));
+  border: 1px solid rgba(255,179,71,0.15);
+}
+.rank-icon { font-size: 48px; margin-bottom: 6px; }
+.rank-title { font-size: 24px; font-weight: 900; color: var(--accent-gold); }
+.rank-next { font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.rank-progress-outer { height: 6px; background: var(--bg-soft); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+.rank-progress-inner { height: 100%; border-radius: 3px; background: var(--accent-gold); transition: width 0.5s; }
+
+.achievement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.achievement-item {
+  padding: 14px; text-align: center; opacity: 0.4;
+  filter: grayscale(80%); transition: all var(--transition); cursor: default;
+}
+.achievement-item.unlocked { opacity: 1; filter: none; }
+.achievement-item .ach-icon { font-size: 32px; margin-bottom: 4px; }
+.achievement-item .ach-name { font-size: 13px; font-weight: 700; }
+.achievement-item .ach-desc { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+
+/* ============================================================
+   Onboarding
+   ============================================================ */
+#onboarding {
+  position: fixed; inset: 0; z-index: 500;
+  background: rgba(255,245,240,0.95); display: flex;
+  align-items: center; justify-content: center; flex-direction: column;
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+}
+[data-theme="dark"] #onboarding { background: rgba(45,36,56,0.95); }
+#onboarding.hidden { display: none; }
+
+.onboard-card {
+  width: 88%; max-width: 360px; padding: 32px 24px; text-align: center;
+  animation: pageIn 0.5s ease;
+}
+.onboard-card .ob-icon { font-size: 64px; margin-bottom: 10px; }
+.onboard-card h2 { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+.onboard-card p { font-size: 13px; color: var(--text-secondary); margin-bottom: 18px; line-height: 1.6; }
+.onboard-card input {
+  width: 100%; padding: 15px; border-radius: var(--radius-md);
+  background: var(--bg-soft); border: 2px solid var(--border);
+  color: var(--text); font-size: 16px; text-align: center;
+  outline: none; font-family: inherit; margin-bottom: 14px;
+  transition: border-color var(--transition);
+}
+.onboard-card input:focus { border-color: var(--primary); }
+.onboard-dots { display: flex; gap: 8px; justify-content: center; margin-bottom: 18px; }
+.onboard-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--border); transition: all var(--transition);
+}
+.onboard-dot.active { background: var(--primary); width: 24px; border-radius: 4px; }
+
+.btn-ob {
+  padding: 15px 44px; border-radius: 25px; border: none;
+  background: var(--primary); color: #fff; font-size: 16px;
+  font-weight: 700; cursor: pointer; transition: all var(--transition);
+  box-shadow: 0 4px 16px var(--primary-glow);
+}
+.btn-ob:active { transform: scale(0.94); }
+.btn-ob-skip { background: none; border: none; color: var(--text-muted); font-size: 13px; cursor: pointer; margin-top: 14px; }
+
+/* ============================================================
+   Modals
+   ============================================================ */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(74,53,53,0.5); display: none; align-items: flex-end;
+  animation: fadeIn 0.2s; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.modal-backdrop.show { display: flex; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.modal-sheet {
+  width: 100%; max-width: 500px; margin: 0 auto;
+  background: var(--surface); border-radius: 28px 28px 0 0;
+  padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  border: 1px solid var(--border); border-bottom: none;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.1);
+  animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+  max-height: 85vh; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+.modal-handle {
+  width: 36px; height: 4px; background: var(--border); border-radius: 2px;
+  margin: 0 auto 16px;
+}
+.modal-heading { font-size: 17px; font-weight: 700; text-align: center; margin-bottom: 16px; }
+
+/* Category chips */
+.cat-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.cat-chip {
+  padding: 9px 15px; border-radius: 22px; font-size: 13px; font-weight: 600;
+  background: var(--bg-soft); border: 1.5px solid var(--border);
+  color: var(--text-secondary); cursor: pointer; transition: all var(--transition);
+}
+.cat-chip.sel {
+  background: rgba(255,123,124,0.08); color: var(--primary);
+  border-color: var(--primary);
+}
+
+/* Quick amounts */
+.quick-amounts { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+.quick-amt {
+  padding: 9px 13px; border-radius: 18px; font-size: 13px; font-weight: 700;
+  background: rgba(255,123,124,0.05); border: 1.5px solid transparent;
+  color: var(--primary); cursor: pointer; transition: all var(--transition);
+  font-family: var(--font-mono);
+}
+.quick-amt:active, .quick-amt.sel {
+  background: rgba(255,123,124,0.15); border-color: var(--primary);
+}
+
+.input-field { margin-bottom: 14px; }
+.input-field label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 6px; font-weight: 600; }
+.input-field input, .input-field textarea {
+  width: 100%; padding: 13px 15px; border-radius: var(--radius-sm);
+  background: var(--bg-soft); border: 1.5px solid var(--border);
+  color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+  transition: border-color var(--transition);
+}
+.input-field input:focus, .input-field textarea:focus { border-color: var(--primary); }
+.input-field input.amount-lg {
+  font-size: 32px; font-weight: 800; font-family: var(--font-mono); text-align: center;
+}
+
+.btn-confirm {
+  width: 100%; padding: 15px; border-radius: var(--radius-md);
+  background: var(--primary); color: #fff; font-size: 16px;
+  font-weight: 700; border: none; cursor: pointer;
+  transition: all var(--transition); letter-spacing: 0.3px;
+  box-shadow: 0 4px 16px var(--primary-glow);
+}
+.btn-confirm:active { background: var(--primary-dim); transform: scale(0.97); }
+
+/* Center modal */
+.modal-center {
+  position: fixed; inset: 0; z-index: 400;
+  background: rgba(74,53,53,0.5); display: none;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+}
+.modal-center.show { display: flex; }
+.modal-center .dialog {
+  width: 88%; max-width: 360px; padding: 25px; border-radius: var(--radius-xl);
+  background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-md); animation: pageIn 0.3s ease;
+}
+
+/* ============================================================
+   Toast
+   ============================================================ */
+.toast {
+  position: fixed; top: 24px; left: 50%; transform: translateX(-50%);
+  padding: 12px 26px; border-radius: 26px; z-index: 600;
+  font-size: 13px; font-weight: 700; white-space: nowrap;
+  box-shadow: var(--shadow-md);
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2s forwards;
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+}
+.toast-success { background: rgba(255,123,124,0.92); color: #fff; }
+.toast-warning { background: rgba(255,179,71,0.92); color: #fff; }
+.toast-error { background: rgba(255,138,128,0.92); color: #fff; }
+@keyframes toastIn { from { opacity: 0; transform: translateX(-50%) translateY(-10px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ============================================================
+   Animations — Coins & Confetti (with cat treats)
+   ============================================================ */
+.coin-layer { position: fixed; inset: 0; pointer-events: none; z-index: 350; }
+.coin-sprite {
+  position: absolute; font-size: 28px;
+  animation: coinDropRich 2s cubic-bezier(0.22,0.61,0.36,1) forwards;
+}
+@keyframes coinDropRich {
+  0% { transform: translateY(-80px) rotate(0deg) scale(0.5); opacity: 1; }
+  20% { transform: translateY(12vh) rotate(100deg) scale(1.3); opacity: 1; }
+  55% { transform: translateY(45vh) rotate(380deg) scale(1); opacity: 0.85; }
+  80% { transform: translateY(75vh) rotate(580deg) scale(0.5); opacity: 0.3; }
+  100% { transform: translateY(110vh) rotate(720deg) scale(0.1); opacity: 0; }
+}
+
+.confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 350; }
+.confetti-bit {
+  position: absolute; animation: confettiRich 2.8s ease-out forwards;
+}
+@keyframes confettiRich {
+  0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+  25% { opacity: 1; }
+  100% { transform: translateY(112vh) rotate(1080deg) scale(0); opacity: 0; }
+}
+
+/* Paw ripple */
+.paw-ripple {
+  position: fixed; pointer-events: none; z-index: 300;
+  font-size: 30px; animation: pawRipple 0.8s ease-out forwards;
+}
+@keyframes pawRipple {
+  0% { transform: scale(0.3); opacity: 1; }
+  100% { transform: scale(2.5); opacity: 0; }
+}
+
+/* ============================================================
+   Share overlay
+   ============================================================ */
+#share-overlay {
+  position: fixed; inset: 0; z-index: 700; background: rgba(0,0,0,0.8);
+  display: none; align-items: center; justify-content: center;
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+}
+#share-overlay.show { display: flex; }
+#share-canvas { border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 90vw; }
+.share-close {
+  position: absolute; top: 20px; right: 20px; width: 38px; height: 38px;
+  border-radius: 50%; background: rgba(255,255,255,0.15); border: none;
+  color: #fff; font-size: 18px; cursor: pointer;
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (min-width: 500px) {
+  #app { border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
+  .modal-sheet, .coin-layer, .confetti-layer, .modal-backdrop, .modal-center {
+    max-width: 500px; left: 50%; transform: translateX(-50%);
+  }
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Petal Background -->
+  <canvas id="particle-canvas"></canvas>
+
+  <!-- Header -->
+  <header id="app-header">
+    <div class="header-left">
+      <span class="header-logo">🐱 反转记账</span>
+      <span class="header-level" id="rank-badge" onclick="showAchievements()">🟤 青铜</span>
+    </div>
+    <div class="header-right">
+      <span class="streak-badge" id="streak-badge">🔥 0 天</span>
+      <button class="theme-toggle" onclick="toggleTheme()" title="切换模式">🌞</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+    <!-- PAGE 0: Home -->
+    <div class="page active" id="page-home">
+      <div class="hero-stats">
+        <div class="hero-stat card" onclick="switchTab(0)">
+          <div class="val" id="today-count">0</div>
+          <div class="lbl">今日忍住 (次)</div>
+        </div>
+        <div class="hero-stat card" onclick="switchTab(4)">
+          <div class="val" id="today-amount">¥0</div>
+          <div class="lbl">反向搞钱</div>
+        </div>
+      </div>
+
+      <div class="btn-hero-wrap">
+        <button id="btn-resist" onclick="openRecordModal()">我忍<br>住了！</button>
+      </div>
+      <p class="hero-subtitle">忍住不买 = 反向赚钱 🐾 喵~</p>
+
+      <!-- Weekly Chart -->
+      <div class="weekly-chart card" id="weekly-chart">
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">一</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">二</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">三</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">四</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">五</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">六</span></div>
+        <div class="weekly-bar" style="height:20%"><span class="bar-label">日</span></div>
+      </div>
+
+      <!-- Daily Detox -->
+      <div class="detox-card card" id="detox-card">
+        <div class="detox-label">💊 今日清醒剂</div>
+        <div class="detox-text" id="detox-text">加载中…</div>
+        <span class="detox-share" onclick="shareDetox()">📤 分享给闺蜜</span>
+      </div>
+
+      <!-- Undo bar -->
+      <div class="undo-bar" id="undo-bar" style="display:none;">
+        <span>✅ 已记录，<span id="undo-countdown">5</span> 秒内可撤回</span>
+        <button class="undo-btn" onclick="undoRecord()">↩ 撤销</button>
+      </div>
+
+      <!-- Reminder settings -->
+      <div class="card" style="padding:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;" onclick="openReminderModal()">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:22px;">🔔</span>
+          <div>
+            <div style="font-size:13px;font-weight:700;">每日打卡提醒</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="reminder-status">未开启</div>
+          </div>
+        </div>
+        <span style="font-size:18px;color:var(--text-muted);">›</span>
+      </div>
+
+      <div class="section-label">📋 今日记录</div>
+      <div id="today-list">
+        <div class="empty-state"><span class="empty-icon">🐱</span>今天还没有忍住消费喵~<br>点一下那个粉粉的按钮试试？</div>
+      </div>
+    </div>
+
+    <!-- PAGE 1: Calculator -->
+    <div class="page" id="page-calc">
+      <div class="salary-bar card" onclick="openSalaryModal()">
+        <div class="left">💼 你的日薪 <span style="font-size:10px;color:var(--text-muted)">· 点击修改</span></div>
+        <div class="right" id="display-salary">未设置</div>
+      </div>
+      <div class="calc-input-box card">
+        <label>🛒 想买什么？</label>
+        <input type="text" id="calc-item" placeholder="例如：人体工学椅、名牌包包..." oninput="autoCalc()">
+      </div>
+      <div class="calc-input-box card">
+        <label>💰 价格多少？</label>
+        <input type="number" id="calc-price" placeholder="0" inputmode="decimal" oninput="autoCalc()">
+      </div>
+      <div class="calc-output" id="calc-output">
+        <div class="big-num" id="calc-days">0<span class="unit"> 天</span></div>
+        <div class="desc-text" id="calc-desc"></div>
+        <div class="mini-stats">
+          <div class="mini-stat">🚇 通勤 <strong id="calc-commute">0</strong> 次</div>
+          <div class="mini-stat">😤 加班 <strong id="calc-overtime">0</strong>h</div>
+          <div class="mini-stat">⏰ 生命 <strong id="calc-life">0</strong>天</div>
+        </div>
+        <button class="btn-cooldown" id="btn-cooldown" onclick="startCooldown()">🧊 开启 48 小时冷静期</button>
+      </div>
+      <div class="preset-row">
+        <div class="label">💡 快速体验：</div>
+        <span class="preset-tag" onclick="setCalcPreset('最新款 iPhone',8999)">📱 iPhone ¥8,999</span>
+        <span class="preset-tag" onclick="setCalcPreset('每天一杯奶茶',30)">🧋 每日奶茶 ¥30</span>
+        <span class="preset-tag" onclick="setCalcPreset('名牌包包',2500)">👜 包包 ¥2,500</span>
+        <span class="preset-tag" onclick="setCalcPreset('Switch OLED',2100)">🎮 Switch ¥2,100</span>
+        <span class="preset-tag" onclick="setCalcPreset('机械键盘',899)">⌨️ 键盘 ¥899</span>
+        <span class="preset-tag" onclick="setCalcPreset('健身年卡',3888)">🏋️ 健身卡 ¥3,888</span>
+      </div>
+    </div>
+
+    <!-- PAGE 2: AI Cat Advisor -->
+    <div class="page" id="page-ai">
+      <div class="ai-header">
+        <!-- CSS Cat Character -->
+        <div class="cat-avatar-wrap">
+          <div class="cat-face" data-mood="happy" id="cat-face">
+            <div class="cat-ear left"></div>
+            <div class="cat-ear right"></div>
+            <div class="cat-face-inner"></div>
+            <div class="cat-eyes">
+              <div class="cat-eye"></div>
+              <div class="cat-eye"></div>
+            </div>
+            <div class="cat-nose"></div>
+            <div class="cat-mouth"></div>
+            <div class="cat-whisker l1"></div>
+            <div class="cat-whisker l2"></div>
+            <div class="cat-whisker r1"></div>
+            <div class="cat-whisker r2"></div>
+            <div class="cat-zzz">💤</div>
+            <div class="cat-hearts">💕</div>
+          </div>
+        </div>
+        <div class="ai-intro">
+          <strong>清醒猫</strong> 已上线喵~<br>想买啥尽管说，本喵帮你清醒清醒 🐱
+        </div>
+      </div>
+      <div class="snark-slider-row card">
+        <span class="emoji">😺</span>
+        <input type="range" id="snark-level" min="1" max="5" value="3" oninput="updateSnarkLevel()">
+        <span class="emoji">😾</span>
+        <span id="snark-label" style="font-size:11px;color:var(--text-secondary);min-width:56px;text-align:center;">标准毒舌</span>
+      </div>
+      <div class="chat-area" id="chat-area">
+        <div class="chat-bubble ai">
+          喵~ 想买什么东西呀？尽管告诉我，让本喵帮你清醒清醒 😏
+          <div class="bubble-time">刚刚</div>
+        </div>
+      </div>
+      <div class="pingti-bar" id="pingti-bar" onclick="showPingti()">
+        🐟 点我查看平替推荐
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="告诉本喵你想买什么…" onkeydown="if(event.key==='Enter')sendChat()">
+        <button onclick="sendChat()">➤</button>
+      </div>
+    </div>
+
+    <!-- PAGE 3: Wishes -->
+    <div class="page" id="page-wishes">
+      <div id="wishes-container">
+        <div class="empty-state"><span class="empty-icon">🌟</span>还没有愿望目标喵~<br>设定一个真正想要的东西吧</div>
+      </div>
+      <button class="btn-add" onclick="openWishModal()">+ 添加愿望</button>
+    </div>
+
+    <!-- PAGE 4: Vault -->
+    <div class="page" id="page-vault">
+      <div class="vault-hero">
+        <div class="label">🏦 喵的小金库</div>
+        <div class="balance" id="vault-balance">¥0</div>
+        <div class="motto">每一分钱都是你战胜欲望的小鱼干 🐟</div>
+      </div>
+      <div class="vault-stats-grid">
+        <div class="vault-stat-item card"><div class="num" id="v-stat-month">0</div><div class="tag">本月忍住</div></div>
+        <div class="vault-stat-item card"><div class="num" id="v-stat-total">¥0</div><div class="tag">累计省钱</div></div>
+        <div class="vault-stat-item card"><div class="num" id="v-stat-best">¥0</div><div class="tag">单日最高</div></div>
+      </div>
+      <div class="chart-container card">
+        <canvas id="monthly-chart"></canvas>
+      </div>
+      <div style="display:flex;justify-content:center;gap:16px;margin-bottom:16px;">
+        <button style="background:none;border:none;color:var(--text-muted);font-size:11px;cursor:pointer;" onclick="exportData()">📤 导出数据</button>
+        <button style="background:none;border:none;color:var(--danger);font-size:11px;cursor:pointer;" onclick="clearAllData()">🗑 清除数据</button>
+      </div>
+    </div>
+
+    <!-- Hidden Achievements Page (shown via rank badge click) -->
+    <div class="page" id="page-achievements">
+      <div class="rank-card card" id="rank-card">
+        <div class="rank-icon">🟤</div>
+        <div class="rank-title" id="rank-title">青铜 · 省钱新手</div>
+        <div class="rank-next" id="rank-next">还需 ¥100 升到白银</div>
+        <div class="rank-progress-outer"><div class="rank-progress-inner" id="rank-progress" style="width:0%"></div></div>
+      </div>
+      <div class="section-label">🏆 成就勋章</div>
+      <div class="achievement-grid" id="achievement-grid"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Nav — Floating pill -->
+  <nav id="bottom-nav">
+    <div class="nav-item active" data-page="0" onclick="switchTab(0)"><span class="nav-icon">🛡️</span>忍住</div>
+    <div class="nav-item" data-page="1" onclick="switchTab(1)"><span class="nav-icon">🧮</span>换算</div>
+    <div class="nav-item" data-page="2" onclick="switchTab(2)"><span class="nav-icon">🐱</span>劝退</div>
+    <div class="nav-item" data-page="3" onclick="switchTab(3)"><span class="nav-icon">🌟</span>愿望</div>
+    <div class="nav-item" data-page="4" onclick="switchTab(4)"><span class="nav-icon">🏦</span>金库</div>
+  </nav>
+</div>
+
+<!-- Modals -->
+<div class="modal-backdrop" id="record-modal" onclick="closeModal(event,'record-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-heading">🎉 记录一次「忍住」喵~</div>
+    <div class="cat-row" id="cat-row">
+      <span class="cat-chip sel" data-cat="奶茶">🧋 奶茶</span>
+      <span class="cat-chip" data-cat="外卖">🍜 外卖</span>
+      <span class="cat-chip" data-cat="购物">🛍️ 购物</span>
+      <span class="cat-chip" data-cat="游戏">🎮 游戏</span>
+      <span class="cat-chip" data-cat="打车">🚗 打车</span>
+      <span class="cat-chip" data-cat="数码">📱 数码</span>
+      <span class="cat-chip" data-cat="其他">📦 其他</span>
+    </div>
+    <div class="quick-amounts" id="quick-amounts">
+      <span class="quick-amt" data-amt="9.9">¥9.9</span>
+      <span class="quick-amt" data-amt="19.9">¥19.9</span>
+      <span class="quick-amt" data-amt="29.9">¥29.9</span>
+      <span class="quick-amt" data-amt="39.9">¥39.9</span>
+      <span class="quick-amt" data-amt="99">¥99</span>
+      <span class="quick-amt" data-amt="0">自定义</span>
+    </div>
+    <div class="input-field">
+      <label>💪 忍住了什么？</label>
+      <input type="text" id="rec-item" placeholder="例如：没买那杯奶茶" maxlength="30">
+    </div>
+    <div class="input-field">
+      <label>💰 省了多少钱？</label>
+      <input type="number" id="rec-amount" class="amount-lg" placeholder="0.00" inputmode="decimal" step="0.01">
+    </div>
+    <div class="input-field">
+      <label>😌 此刻感受（可选）</label>
+      <div class="cat-row" id="emotion-row">
+        <span class="cat-chip" data-emotion="自豪">😤 自豪</span>
+        <span class="cat-chip" data-emotion="庆幸">😌 庆幸</span>
+        <span class="cat-chip" data-emotion="纠结">🥺 纠结</span>
+        <span class="cat-chip" data-emotion="解脱">😮‍💨 解脱</span>
+        <span class="cat-chip" data-emotion="无所谓">😐 无所谓</span>
+      </div>
+    </div>
+    <button class="btn-confirm" onclick="submitRecord()">✅ 确认！反向搞钱！🐾</button>
+  </div>
+</div>
+
+<!-- Wish Modal -->
+<div class="modal-backdrop" id="wish-modal" onclick="closeModal(event,'wish-modal')">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-heading">🌟 设定愿望目标</div>
+    <div class="input-field"><label>🎯 愿望</label><input type="text" id="wish-name" placeholder="例如：年底去冰岛" maxlength="20"></div>
+    <div class="input-field"><label>💰 目标金额</label><input type="number" id="wish-target" placeholder="0" inputmode="decimal"></div>
+    <button class="btn-confirm" onclick="addWish()">✨ 创建愿望</button>
+  </div>
+</div>
+
+<!-- Salary Modal -->
+<div class="modal-center" id="salary-modal" onclick="closeModal(event,'salary-modal')">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <h3 style="margin-bottom:16px;">💼 设置薪资</h3>
+    <div class="input-field"><label>月薪（元）</label><input type="number" id="sal-monthly" placeholder="输入月薪" oninput="autoCalcDaily()"></div>
+    <div class="input-field"><label>日薪（元）<span style="font-size:10px;color:var(--text-muted)">· 按 21.75 天</span></label><input type="number" id="sal-daily" placeholder="或直接输入日薪"></div>
+    <button class="btn-confirm" onclick="saveSalary()" style="margin-top:8px;">💾 保存</button>
+  </div>
+</div>
+
+<!-- Reminder Modal -->
+<div class="modal-center" id="reminder-modal" onclick="closeModal(event,'reminder-modal')">
+  <div class="dialog" onclick="event.stopPropagation()">
+    <h3 style="margin-bottom:16px;">🔔 每日提醒设置</h3>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <span style="font-size:14px;">开启提醒</span>
+      <label style="position:relative;display:inline-block;width:50px;height:28px;">
+        <input type="checkbox" id="reminder-toggle" onchange="toggleReminder()" style="opacity:0;width:0;height:0;">
+        <span style="position:absolute;cursor:pointer;inset:0;background:var(--border);border-radius:14px;transition:0.3s;" id="toggle-bg"></span>
+        <span style="position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:white;transition:0.3s;" id="toggle-dot"></span>
+      </label>
+    </div>
+    <div class="input-field">
+      <label>⏰ 提醒时间</label>
+      <input type="time" id="reminder-time" value="20:00" onchange="saveReminderSettings()">
+    </div>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">
+      每天到点浏览器会弹出通知提醒你打卡喵~<br>需要允许浏览器通知权限才能生效
+    </p>
+    <button class="btn-confirm" onclick="document.getElementById('reminder-modal').classList.remove('show')">✅ 完成</button>
+  </div>
+</div>
+
+<!-- Achievement Popup -->
+<div class="modal-center" id="achieve-modal" style="display:none;z-index:500;">
+  <div class="dialog" style="text-align:center;">
+    <div style="font-size:56px;" id="achieve-icon">🏆</div>
+    <h3 style="margin:8px 0;" id="achieve-title">成就解锁！</h3>
+    <p style="font-size:13px;color:var(--text-secondary);" id="achieve-desc"></p>
+    <button class="btn-confirm" onclick="document.getElementById('achieve-modal').classList.remove('show')" style="margin-top:16px;">🎉 太棒了喵！</button>
+  </div>
+</div>
+
+<!-- Share Overlay -->
+<div id="share-overlay" onclick="this.classList.remove('show')">
+  <button class="share-close" onclick="document.getElementById('share-overlay').classList.remove('show')">✕</button>
+  <canvas id="share-canvas" width="375" height="500"></canvas>
+</div>
+
+<!-- Anim Layers -->
+<div class="coin-layer" id="coin-layer"></div>
+<div class="confetti-layer" id="confetti-layer"></div>
+
+<!-- Onboarding -->
+<div id="onboarding">
+  <div class="onboard-card card" id="onboard-card">
+    <div class="ob-icon" id="ob-icon">🐱</div>
+    <h2 id="ob-title">欢迎来到反转记账</h2>
+    <p id="ob-desc">一只猫猫帮你对抗冲动消费<br>忍住不买 = 反向赚钱 🐾</p>
+    <input type="text" id="ob-input" placeholder="输入你的昵称" maxlength="12">
+    <div class="onboard-dots" id="ob-dots">
+      <span class="onboard-dot active"></span><span class="onboard-dot"></span><span class="onboard-dot"></span>
+    </div>
+    <button class="btn-ob" id="ob-btn" onclick="onboardNext()">开始 →</button>
+    <br><button class="btn-ob-skip" onclick="skipOnboarding()">跳过引导</button>
+  </div>
+</div>
+
+<script>
+/* =================================================================
+   反转记账 V3 — 猫猫引擎
+   ================================================================= */
+
+// ==================== DATA ====================
+const STORAGE_KEY = 'cat_ledger_v3';
+const DEFAULT_DATA = {
+  user: { name: '', onboarded: false },
+  salary: { daily: 0, monthly: 0 },
+  balance: 0, wishes: [], records: [], cooldowns: [], aiHistory: [],
+  achievements: [],
+  stats: { totalSaved: 0, totalResisted: 0, streakDays: 0, lastActiveDate: '', bestDayAmount: 0 },
+  settings: { snarkLevel: 3, theme: 'light', reminder: { enabled: false, hour: 20, minute: 0 } },
+  lastUndo: null
+};
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+    const d = JSON.parse(raw);
+    for (const k of Object.keys(DEFAULT_DATA)) {
+      if (!(k in d)) d[k] = JSON.parse(JSON.stringify(DEFAULT_DATA[k]));
+    }
+    return d;
+  } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(APP)); }
+  catch (e) { toast('存储空间不足', 'error'); }
+}
+let APP = load();
+
+// ==================== UTILS ====================
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const fm = n => n === 0 ? '¥0' : '¥' + Number(n).toLocaleString('zh-CN', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const today = () => new Date().toISOString().split('T')[0];
+const monthKey = () => new Date().toISOString().slice(0, 7);
+const nowISO = () => new Date().toISOString();
+
+function toast(msg, type = 'success') {
+  const old = document.querySelector('.toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`; el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 2500);
+}
+function vibrate(ms = 12) {
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) {}
+}
+
+// ==================== AUDIO ENGINE (V1 oscillator style) ====================
+let _audioCtx = null;
+function ac() {
+  if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (_audioCtx.state === 'suspended') _audioCtx.resume();
+  return _audioCtx;
+}
+function beep(freq, dur, type, vol, delay) {
+  try {
+    const c = ac(); const t = c.currentTime + delay;
+    const o = c.createOscillator(); const g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.01);
+  } catch (e) {}
+}
+
+// Single coin — quick bright dings
+function sfxCoin() {
+  [0, 0.08, 0.16].forEach((d, i) => beep([880, 1100, 1320][i], 0.13, 'sine', 0.18, d));
+}
+
+// Multiple coins 💰
+function sfxBigCoin() {
+  [0, 0.1, 0.2, 0.3].forEach((d, i) => beep([660, 880, 1100, 1320][i], 0.18, 'triangle', 0.22, d));
+  vibrate(25);
+}
+
+// Achievement — ascending arpeggio
+function sfxAchievement() {
+  [523, 659, 784, 1047].forEach((f, i) => beep(f, 0.28, 'triangle', 0.20, i * 0.1));
+  vibrate([20, 40, 20, 60]);
+}
+
+// Subtle tap click
+function sfxClick() {
+  beep(700, 0.05, 'sine', 0.06, 0);
+}
+
+// Global click sound — fires on all interactive element taps
+document.addEventListener('click', function(e) {
+  const el = e.target.closest('button,[onclick],.nav-item,.cat-chip,.quick-amt,.preset-tag,.detox-share,.pingti-bar,.salary-bar,.delete-wish,.btn-add,.btn-ob,.btn-ob-skip');
+  if (el && !el.closest('#btn-resist') && !el.closest('.btn-confirm')) {
+    sfxClick();
+  }
+}, true);
+
+// Cat meow
+function sfxMeow() {
+  beep(400, 0.15, 'triangle', 0.08, 0);
+  beep(500, 0.1, 'sine', 0.06, 0.12);
+}
+
+// ==================== CANVAS PETALS ====================
+const pCanvas = document.getElementById('particle-canvas');
+const pctx = pCanvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  pCanvas.width = pCanvas.offsetWidth * (window.devicePixelRatio || 1);
+  pCanvas.height = pCanvas.offsetHeight * (window.devicePixelRatio || 1);
+}
+function initParticles() {
+  resizeCanvas();
+  const isDark = APP.settings.theme === 'dark';
+  particles = Array.from({ length: 30 }, () => ({
+    x: Math.random() * pCanvas.width, y: Math.random() * pCanvas.height,
+    r: Math.random() * 3 + 1.5,
+    vx: (Math.random() - 0.5) * 0.4,
+    vy: -Math.random() * 0.6 - 0.15,
+    alpha: Math.random() * 0.4 + 0.1,
+    type: Math.random() < 0.3 ? 'paw' : 'petal',
+    color: isDark ? ['#FFB3C6','#FFD1DC','#C4A8D4','#FFE0CC'][Math.floor(Math.random()*4)]
+                  : ['#FFB3B4','#FFD1D4','#FFDAB9','#FFC0CB'][Math.floor(Math.random()*4)],
+    rotation: Math.random() * Math.PI * 2,
+    rotSpeed: (Math.random() - 0.5) * 0.03
+  }));
+}
+function animateParticles() {
+  pctx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed;
+    if (p.y < -20) { p.y = pCanvas.height + 20; p.x = Math.random() * pCanvas.width; }
+    if (p.x < -20) p.x = pCanvas.width + 20;
+    if (p.x > pCanvas.width + 20) p.x = -20;
+
+    pctx.save();
+    pctx.translate(p.x, p.y);
+    pctx.rotate(p.rotation);
+    pctx.globalAlpha = p.alpha + Math.sin(Date.now()/2000 + p.x/100) * 0.15;
+    pctx.fillStyle = p.color;
+    if (p.type === 'paw') {
+      pctx.font = `${p.r * 8}px sans-serif`; pctx.fillText('🐾', -p.r * 4, p.r * 4);
+    } else {
+      pctx.beginPath();
+      pctx.ellipse(0, 0, p.r * 2, p.r, 0, 0, Math.PI * 2);
+      pctx.fill();
+    }
+    pctx.restore();
+  });
+  requestAnimationFrame(animateParticles);
+}
+
+// ==================== MONTHLY CHART ====================
+function drawMonthlyChart() {
+  const canvas = document.getElementById('monthly-chart');
+  const container = document.querySelector('#page-vault .chart-container');
+  if (!canvas || !container) return;
+  const rect = container.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr; canvas.height = 200 * dpr;
+  canvas.style.width = rect.width + 'px'; canvas.style.height = '200px';
+  const c = canvas.getContext('2d'); c.scale(dpr, dpr);
+  const W = rect.width - 32, H = 180;
+
+  const byMonth = {};
+  APP.records.forEach(r => { const mk = r.date.slice(0, 7); byMonth[mk] = (byMonth[mk] || 0) + r.amount; });
+  const months = Object.keys(byMonth).sort();
+  if (months.length === 0) {
+    c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+    c.font = '13px sans-serif'; c.textAlign = 'center';
+    c.fillText('还没有数据喵~ 去首页记录一笔吧 🐾', W / 2, H / 2);
+    return;
+  }
+  const last6 = months.slice(-6);
+  const maxVal = Math.max(...Object.values(byMonth), 1);
+
+  c.strokeStyle = 'rgba(180,150,150,0.1)'; c.lineWidth = 1;
+  for (let i = 0; i < 4; i++) {
+    const y = 20 + (H - 40) * i / 3;
+    c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke();
+  }
+  const gap = (W - 40) / last6.length;
+  const barW = Math.min(36, gap - 10);
+
+  last6.forEach((mk, i) => {
+    const val = byMonth[mk], h = Math.max(4, ((val / maxVal) * (H - 60)));
+    const x = 20 + i * gap + (gap - barW) / 2, y = H - 20 - h;
+    const grad = c.createLinearGradient(x, y, x, H - 20);
+    grad.addColorStop(0, '#FF7B7C'); grad.addColorStop(1, 'rgba(255,123,124,0.08)');
+    c.fillStyle = grad;
+    c.beginPath();
+    try { c.roundRect(x, y, barW, h, [4, 4, 0, 0]); } catch (e) { c.fillRect(x, y, barW, h); }
+    c.fill();
+    c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text').trim();
+    c.font = 'bold 10px monospace'; c.textAlign = 'center';
+    c.fillText(fm(val), x + barW / 2, y - 6);
+    c.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--text-muted').trim();
+    c.font = '10px sans-serif';
+    c.fillText(mk.slice(5), x + barW / 2, H - 4);
+  });
+
+  c.strokeStyle = '#FFB347'; c.lineWidth = 2; c.setLineDash([4, 3]);
+  c.beginPath();
+  last6.forEach((mk, i) => {
+    const val = byMonth[mk], h = Math.max(4, ((val / maxVal) * (H - 60)));
+    const x = 20 + i * gap + gap / 2, y = H - 20 - h;
+    i === 0 ? c.moveTo(x, y) : c.lineTo(x, y);
+  });
+  c.stroke(); c.setLineDash([]);
+}
+
+// ==================== ACHIEVEMENTS ====================
+const ACHIEVEMENTS = [
+  { id: 'first', icon: '🐣', name: '初次忍住', desc: '第一次反向记账', check: () => APP.records.length >= 1 },
+  { id: 's100', icon: '🌱', name: '省钱新手', desc: '累计省钱 ¥100', check: () => APP.stats.totalSaved >= 100 },
+  { id: 's500', icon: '🌿', name: '省钱达人', desc: '累计省钱 ¥500', check: () => APP.stats.totalSaved >= 500 },
+  { id: 's2000', icon: '🌳', name: '省钱大师', desc: '累计省钱 ¥2,000', check: () => APP.stats.totalSaved >= 2000 },
+  { id: 's10000', icon: '💎', name: '省钱传说', desc: '累计省钱 ¥10,000', check: () => APP.stats.totalSaved >= 10000 },
+  { id: 's7', icon: '🔥', name: '七日坚持', desc: '连续 7 天记账', check: () => APP.stats.streakDays >= 7 },
+  { id: 's30', icon: '⚡', name: '月度战士', desc: '连续 30 天记账', check: () => APP.stats.streakDays >= 30 },
+  { id: 'd5', icon: '🛡️', name: '钢铁意志', desc: '单日忍住 5 次', check: () => APP.records.filter(r => r.date === today()).length >= 5 },
+  { id: 'cool', icon: '🧊', name: '冷静一下', desc: '首次使用冷静锁', check: () => APP.cooldowns.length > 0 },
+  { id: 'wish', icon: '🌟', name: '梦想成真', desc: '实现第一个愿望', check: () => APP.wishes.some(w => APP.balance >= w.target) },
+  { id: 't100', icon: '💯', name: '百忍成金', desc: '累计忍住 100 次', check: () => APP.stats.totalResisted >= 100 },
+];
+const RANKS = [
+  { name: '青铜', icon: '🟤', min: 0 },
+  { name: '白银', icon: '⚪', min: 100 },
+  { name: '黄金', icon: '🟡', min: 500 },
+  { name: '铂金', icon: '🔮', min: 2000 },
+  { name: '钻石', icon: '💎', min: 5000 },
+  { name: '猫猫王', icon: '👑', min: 10000 },
+];
+function getRank() { let r = RANKS[0]; for (const x of RANKS) { if (APP.stats.totalSaved >= x.min) r = x; } return r; }
+
+function checkAchievements() {
+  let news = [];
+  ACHIEVEMENTS.forEach(a => {
+    if (!APP.achievements.find(ua => ua.id === a.id) && a.check()) {
+      APP.achievements.push({ id: a.id, unlockedAt: nowISO() });
+      news.push(a);
+    }
+  });
+  if (news.length > 0) { save(); news.forEach((a, i) => setTimeout(() => showAchievement(a), i * 2500)); }
+}
+function showAchievement(a) {
+  document.getElementById('achieve-icon').textContent = a.icon;
+  document.getElementById('achieve-title').textContent = a.name;
+  document.getElementById('achieve-desc').textContent = a.desc;
+  document.getElementById('achieve-modal').classList.add('show');
+  sfxAchievement(); spawnConfetti();
+}
+
+// ==================== CAT MOOD ====================
+function setCatMood(mood) {
+  const face = document.getElementById('cat-face');
+  if (face) face.setAttribute('data-mood', mood);
+}
+function updateSnarkLevel() {
+  const lv = parseInt(document.getElementById('snark-level').value);
+  APP.settings.snarkLevel = lv; save();
+  const moods = ['', 'happy', 'happy', 'smug', 'angry', 'angry'];
+  const labels = ['', '😺 温柔提醒', '😸 轻度吐槽', '😼 标准毒舌', '😾 尖锐批评', '🙀 地狱模式'];
+  setCatMood(moods[lv]);
+  document.getElementById('snark-label').textContent = labels[lv];
+}
+
+// ==================== AI SNARK ENGINE (Cat-style) ====================
+const SNARK = {
+  _default: [
+    '喵~ {ITEM}要{PRICE}块？{LINK}顿小鱼干不香吗？🐟',
+    '你确定要买{ITEM}吗喵？本喵看着这个价格都炸毛了。',
+    '{PRICE}块的{ITEM}… 铲屎的你清醒一点！够本喵吃{LINK}个月猫粮了！',
+    '本喵掐爪一算，这个{ITEM}买了大概率吃灰喵~',
+    '喵喵喵？花{PRICE}买{LINK}{ITEM}？你在用铲屎官的辛苦钱开玩笑吗！😾',
+  ],
+  数码: [
+    '喵~ 买完就出新款了，你现在下单等于帮人清库存喵 📱',
+    '{ITEM}？你现在的手机坏了吗？没坏就继续用，别给电子垃圾添砖加瓦喵！',
+    '新一代{ITEM}提升也就10%，价格涨了30%，这账本喵都会算！',
+  ],
+  美妆: [
+    '你缺的不是这瓶精华，是每天早睡2小时喵~ 💤',
+    '护肤品的尽头是早睡+喝水+防晒，其他都是骗铲屎官钱的喵！',
+    '你柜子里那瓶还没用完就又买？脸只有一张啊喵！',
+  ],
+  服装: [
+    '你衣柜里那件吊牌都没拆喵~ 先把它穿了再说 👔',
+    '买之前问自己：这个东西一年后会在哪？大概率在闲鱼喵。',
+    '{PRICE}买件衣服？你穿去走红毯吗？本喵的毛都比那好看！',
+  ],
+  饮食: [
+    '{PRICE}块的奶茶 = 1小时的有氧喵，自己选 🏃',
+    '外卖吃一顿{PRICE}块，本喵一个月的猫粮才多少钱！',
+    '喝完这杯摄入的糖分，需要你跑{LINK}公里才能消耗掉喵~',
+  ],
+  家居: [
+    '买之前问自己：这个东西一年后会在哪？大概率在闲鱼喵 🪑',
+    '人体工学椅？你一天在家坐超过1小时吗？像本喵一样躺床上不香吗？',
+  ],
+  游戏: [
+    'Steam库里{LINK}个游戏还没通关，又买新的？喵都看不下去了！ 🎮',
+    '买游戏的钱够本喵吃{LINK}顿豪华猫罐头了，虚拟世界不能填饱肚子喵~',
+    '这个游戏过三个月就打折50%，你确定现在原价买？喵喵喵？',
+  ],
+};
+const PINGTI = [
+  { kw: ['iphone','手机','安卓'], t: '🐟 平替：红米/realme 旗舰 ¥2000-3000，或买上一代二手 ¥3000+，性能一样喵~' },
+  { kw: ['键盘','机械键盘'], t: '🐟 平替：Keychron K系列 ¥300-500，闲鱼二手 ¥200+ 品相不错喵' },
+  { kw: ['奶茶','咖啡','星巴克'], t: '🐟 平替：挂耳咖啡 ¥2/杯+纯牛奶，不输星巴克，一月省 ¥500+ 够买一箱猫罐头！' },
+  { kw: ['化妆品','护肤品','精华','面霜'], t: '🐟 平替：The Ordinary/适乐肤 ¥50-100，成分几乎一样，别交智商税喵~' },
+  { kw: ['包','包包','奢侈品'], t: '🐟 平替：1688搜「真皮包 源头工厂」¥100-300，质量不输大牌喵' },
+  { kw: ['耳机','airpods'], t: '🐟 平替：漫步者 ¥150-300 性价比炸裂，华强北也有惊喜喵' },
+  { kw: ['鞋','aj','nike','运动鞋'], t: '🐟 平替：匹克/安踏 ¥200-400 脚感不输国际大牌，本喵认证！' },
+  { kw: ['switch','ps5','游戏机'], t: '🐟 平替：二手平台 ¥1500 随便收，或者先玩免费手游冷静一下喵~' },
+];
+let lastPingti = null;
+
+function genSnark(input) {
+  const cats = Object.keys(SNARK).filter(k => k !== '_default');
+  let cat = '_default';
+  for (const c of cats) {
+    const re = new RegExp(c.replace(/./g, m => /[a-z]/.test(m) ? m : ''));
+    if (new RegExp(cats.map(x => x).join('|')).test(input)) {
+      cat = cats.find(x => input.includes(x)) || '_default';
+    }
+  }
+  // Detect by keyword
+  if (/数码|手机|电脑|耳机|平板|相机|键盘|鼠标/.test(input)) cat = '数码';
+  if (/护肤|化妆|精华|面霜|面膜|口红|粉底/.test(input)) cat = '美妆';
+  if (/衣服|鞋|包|裤子|裙子|帽|穿搭/.test(input)) cat = '服装';
+  if (/奶茶|咖啡|外卖|吃|喝|餐厅|火锅|烧烤/.test(input)) cat = '饮食';
+  if (/家具|椅子|桌子|沙发|收纳|摆件/.test(input)) cat = '家居';
+  if (/游戏|switch|ps5|steam|皮肤|充值/.test(input)) cat = '游戏';
+
+  const tmpls = SNARK[cat] || SNARK._default;
+  const lv = APP.settings.snarkLevel;
+  const tpl = tmpls[Math.floor(Math.random() * tmpls.length)];
+
+  let itemName = input.replace(/想买|我想|帮我|一下|一个|一台|一双|一件/g, '').trim().slice(0, 15);
+  const priceMatch = input.match(/(\d+\.?\d*)\s*(元|块|万)/);
+  const price = priceMatch ? (priceMatch[2] === '万' ? parseFloat(priceMatch[1]) * 10000 : parseFloat(priceMatch[1])) : null;
+  let text = tpl.t;
+  text = text.replace(/\{LINK\}/g, Math.floor(Math.random() * 5) + 3);
+  text = text.replace(/\{ITEM\}/g, itemName || '这个东西');
+  text = text.replace(/\{PRICE\}/g, price ? fm(price) : '这么贵');
+
+  if (lv === 1) text += ' (蹭蹭你，本喵是为你好 🤗)';
+  if (lv >= 4) text += ' 😾💢';
+
+  let pingti = null;
+  for (const pt of PINGTI) {
+    if (pt.kw.some(kw => input.toLowerCase().includes(kw))) { pingti = pt.t; break; }
+  }
+  return { text, pingti };
+}
+
+// ==================== COINS & CONFETTI ====================
+function spawnCoins(count = 15) {
+  const layer = document.getElementById('coin-layer');
+  const emojis = ['🪙','💰','✨','🐟','🪙','⭐','🐱','💎','🐟'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'coin-sprite';
+      el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      el.style.left = (8 + Math.random() * 84) + '%';
+      el.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+      el.style.fontSize = (22 + Math.random() * 26) + 'px';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 2500);
+    }, i * 30);
+  }
+  if (count > 20) { sfxBigCoin(); } else { sfxCoin(); sfxMeow(); }
+}
+
+function spawnConfetti(count = 70) {
+  const layer = document.getElementById('confetti-layer');
+  const colors = ['#FFB3B4','#FFD1D4','#FFDAB9','#FFB347','#C4A8D4','#8ECEC9','#FF7B7C','#FFC0CB'];
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-bit';
+      el.style.left = Math.random() * 100 + '%';
+      el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (5 + Math.random() * 12) + 'px';
+      el.style.height = (5 + Math.random() * 12) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '3px';
+      el.style.animationDuration = (2 + Math.random() * 3) + 's';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    }, i * 20);
+  }
+}
+
+function spawnPawRipple(x, y) {
+  const el = document.createElement('div');
+  el.className = 'paw-ripple';
+  el.textContent = '🐾';
+  el.style.left = x + 'px'; el.style.top = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 900);
+}
+
+// ==================== STREAK ====================
+function updateStreak() {
+  const td = today(), last = APP.stats.lastActiveDate;
+  if (!last) { APP.stats.streakDays = 1; }
+  else if (last === td) {}
+  else {
+    const diff = Math.floor((new Date(td) - new Date(last)) / 86400000);
+    if (diff === 1) APP.stats.streakDays += 1;
+    else if (diff > 1) APP.stats.streakDays = 1;
+  }
+  APP.stats.lastActiveDate = td;
+}
+
+// ==================== NAVIGATION ====================
+let curPage = 0;
+function switchTab(idx) {
+  curPage = idx;
+  document.querySelectorAll('.page').forEach((p, i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('#bottom-nav .nav-item').forEach((n, i) => {
+    n.classList.toggle('active', parseInt(n.dataset.page) === idx);
+  });
+  refreshPage();
+}
+function refreshPage() {
+  switch (curPage) {
+    case 0: renderHome(); break;
+    case 1: renderCalc(); break;
+    case 2: renderAI(); break;
+    case 3: renderWishes(); break;
+    case 4: renderVault(); break;
+  }
+}
+
+// ==================== HOME ====================
+function renderHome() {
+  const td = today(), todayRecs = APP.records.filter(r => r.date === td);
+  const count = todayRecs.length, amt = todayRecs.reduce((s, r) => s + r.amount, 0);
+  document.getElementById('today-count').textContent = count;
+  document.getElementById('today-amount').textContent = fm(amt);
+  document.getElementById('streak-badge').textContent = '🔥 ' + APP.stats.streakDays + ' 天';
+  const rank = getRank();
+  document.getElementById('rank-badge').textContent = rank.icon + ' ' + rank.name;
+  document.getElementById('detox-text').textContent = getDetox();
+  updateReminderStatus();
+
+  renderWeeklyChart();
+
+  const list = document.getElementById('today-list');
+  if (todayRecs.length === 0) {
+    list.innerHTML = '<div class="empty-state"><span class="empty-icon">🐱</span>今天还没有忍住消费喵~<br>点一下那个粉粉的按钮试试？</div>';
+  } else {
+    const em = { '奶茶':'🧋','外卖':'🍜','购物':'🛍️','游戏':'🎮','打车':'🚗','数码':'📱','其他':'📦' };
+    list.innerHTML = todayRecs.slice().reverse().map(r => `
+      <div class="record-row card">
+        <div class="record-emoji">${em[r.category] || '📦'}</div>
+        <div class="record-body"><div class="title">忍住没买${r.item || r.category}</div><div class="meta">${r.emotion ? '😌 '+r.emotion+' · ' : ''}${r.note || ''}</div></div>
+        <div class="record-cash">+${fm(r.amount)}</div>
+      </div>`).join('');
+  }
+
+  const undoBar = document.getElementById('undo-bar');
+  if (APP.lastUndo && (Date.now() - APP.lastUndo.time < 5000)) {
+    undoBar.style.display = 'flex';
+    document.getElementById('undo-countdown').textContent = Math.ceil((5000 - (Date.now() - APP.lastUndo.time)) / 1000);
+  } else { undoBar.style.display = 'none'; }
+}
+
+function renderWeeklyChart() {
+  const chart = document.getElementById('weekly-chart');
+  if (!chart) return;
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().split('T')[0];
+    const amt = APP.records.filter(r => r.date === key).reduce((s, r) => s + r.amount, 0);
+    days.push({ label: ['日','一','二','三','四','五','六'][d.getDay()], amt });
+  }
+  const max = Math.max(...days.map(d => d.amt), 1);
+  const bars = chart.querySelectorAll('.weekly-bar');
+  days.forEach((d, i) => {
+    if (bars[i]) { bars[i].style.height = Math.max(4, (d.amt / max) * 100) + '%'; bars[i].querySelector('.bar-label').textContent = d.label; }
+  });
+}
+
+// ==================== DETOX ====================
+const DETOX = [
+  '你今天忍住的钱，比90%的人一个月攒的还多喵~ 🐾',
+  '消费主义告诉你"你值得拥有"，本喵告诉你"你值得更好的财务自由"🐱',
+  '每一次忍住不买，都是在给未来的自己存一张机票 ✈️',
+  '广告商花了几百万研究怎么让你掏钱，而一个"忍"字就够了喵。',
+  '你不是在省钱，你是在用克制兑换真正的想要 💪',
+  '花钱的快感持续5分钟，省钱的成就感让本喵都佩服！',
+  '那个让你犹豫的东西，90%的情况不买是对的喵~',
+  '你的价值不由你拥有什么决定，而是由你能够克制什么决定。',
+  '今天的奶茶钱 = 未来旅行目的地的一杯当地咖啡 ☕',
+  '把所有"差点买了"的钱存起来，你会发现原来自己这么有钱喵！',
+  '不买立省100%，这投资回报率巴菲特都望尘莫及喵~',
+  '消费降级不是降低生活质量，是剔除商家塞给你的伪需求。',
+  '你不需要那个东西，你只是需要一点多巴胺。来撸个猫，免费的 🐱',
+  '李佳琦喊你"买它"，本喵喊你"别买"。信谁？当然信本喵，本喵不赚你钱。',
+  '一个月省¥500，一年¥6000。够去一趟泰国了喵~ ✈️',
+  '那些你以为"必须拥有"的东西，三个月后你甚至想不起来。',
+  '剁手前想一想：这个东西值得本喵的铲屎官用X天生命去换吗？',
+  '延迟满足的人，最终得到了更好的东西。本喵作证！',
+  '购物车先放48小时，你会发现90%的东西根本不想买了喵~',
+];
+function getDetox() { return DETOX[new Date().getDate() % DETOX.length]; }
+
+// ==================== RECORD ====================
+let selCat = '奶茶', selAmt = 0, selEmotion = '';
+function openRecordModal() {
+  setCatMood('wow');
+  setTimeout(() => setCatMood('happy'), 1500);
+  document.getElementById('rec-item').value = '';
+  document.getElementById('rec-amount').value = '';
+  selCat = '奶茶'; selAmt = 0; selEmotion = '';
+  document.querySelectorAll('#cat-row .cat-chip').forEach(c => c.classList.toggle('sel', c.dataset.cat === '奶茶'));
+  document.querySelectorAll('#quick-amounts .quick-amt').forEach(c => c.classList.remove('sel'));
+  document.querySelectorAll('#emotion-row .cat-chip').forEach(c => c.classList.remove('sel'));
+  document.getElementById('record-modal').classList.add('show');
+  setTimeout(() => document.getElementById('rec-item').focus(), 350);
+}
+
+document.getElementById('cat-row').addEventListener('click', e => {
+  if (e.target.classList.contains('cat-chip')) {
+    document.querySelectorAll('#cat-row .cat-chip').forEach(c => c.classList.remove('sel'));
+    e.target.classList.add('sel'); selCat = e.target.dataset.cat;
+  }
+});
+document.getElementById('quick-amounts').addEventListener('click', e => {
+  if (e.target.classList.contains('quick-amt')) {
+    document.querySelectorAll('#quick-amounts .quick-amt').forEach(c => c.classList.remove('sel'));
+    e.target.classList.add('sel'); selAmt = parseFloat(e.target.dataset.amt);
+    if (selAmt > 0) document.getElementById('rec-amount').value = selAmt;
+    else { document.getElementById('rec-amount').value = ''; document.getElementById('rec-amount').focus(); }
+  }
+});
+document.getElementById('emotion-row').addEventListener('click', e => {
+  if (e.target.classList.contains('cat-chip')) {
+    document.querySelectorAll('#emotion-row .cat-chip').forEach(c => c.classList.remove('sel'));
+    e.target.classList.add('sel'); selEmotion = e.target.dataset.emotion;
+  }
+});
+
+function submitRecord() {
+  const item = document.getElementById('rec-item').value.trim();
+  let amount = parseFloat(document.getElementById('rec-amount').value);
+  if (selAmt > 0 && (!amount || amount === selAmt)) amount = selAmt;
+  if (!amount || amount <= 0) { toast('请输入金额喵~', 'warning'); return; }
+  if (amount > 1000000) { toast('金额太大了喵，冷静一下！', 'warning'); return; }
+
+  const record = { id: uid(), date: today(), category: selCat, item: item || selCat, amount: Math.round(amount * 100) / 100, note: '', emotion: selEmotion, createdAt: nowISO() };
+  APP.records.push(record);
+  APP.balance += record.amount;
+  APP.stats.totalSaved += record.amount;
+  APP.stats.totalResisted += 1;
+  updateStreak();
+  const tdAmt = APP.records.filter(r => r.date === today()).reduce((s, r) => s + r.amount, 0);
+  if (tdAmt > APP.stats.bestDayAmount) APP.stats.bestDayAmount = tdAmt;
+  APP.lastUndo = { time: Date.now(), recordId: record.id };
+  save();
+  document.getElementById('record-modal').classList.remove('show');
+
+  const coinCount = 10 + Math.min(30, Math.floor(amount / 3));
+  spawnCoins(coinCount);
+  toast('🐾 成功反向搞钱 ' + fm(record.amount) + ' ！喵~');
+  renderHome(); startUndoCountdown();
+  setTimeout(checkAchievements, 500);
+}
+
+function startUndoCountdown() {
+  const bar = document.getElementById('undo-bar');
+  if (!APP.lastUndo) return;
+  bar.style.display = 'flex';
+  const tick = () => {
+    if (!APP.lastUndo) { bar.style.display = 'none'; return; }
+    const rem = Math.ceil((5000 - (Date.now() - APP.lastUndo.time)) / 1000);
+    if (rem <= 0) { bar.style.display = 'none'; APP.lastUndo = null; save(); return; }
+    document.getElementById('undo-countdown').textContent = rem;
+    setTimeout(tick, 500);
+  };
+  tick();
+}
+
+function undoRecord() {
+  if (!APP.lastUndo || Date.now() - APP.lastUndo.time > 5000) { toast('超时了喵~', 'warning'); return; }
+  const rec = APP.records.find(r => r.id === APP.lastUndo.recordId);
+  if (rec) { APP.balance -= rec.amount; APP.stats.totalSaved -= rec.amount; APP.stats.totalResisted -= 1; APP.records = APP.records.filter(r => r.id !== rec.id); }
+  APP.lastUndo = null; save();
+  document.getElementById('undo-bar').style.display = 'none';
+  renderHome(); toast('已撤销喵~', 'warning');
+}
+
+// ==================== CALCULATOR ====================
+function renderCalc() {
+  document.getElementById('display-salary').textContent = APP.salary.daily > 0 ? fm(APP.salary.daily) + '/天' : '未设置';
+  APP.cooldowns = APP.cooldowns.filter(c => new Date(c.endTime) > new Date()); save(); autoCalc();
+}
+function setCalcPreset(item, price) { document.getElementById('calc-item').value = item; document.getElementById('calc-price').value = price; autoCalc(); }
+function autoCalc() {
+  const daily = APP.salary.daily, price = parseFloat(document.getElementById('calc-price').value) || 0;
+  const item = document.getElementById('calc-item').value.trim() || '这个东西', out = document.getElementById('calc-output');
+  if (daily <= 0 || price <= 0) { out.classList.remove('show'); return; }
+  const days = Math.ceil(price / daily), trips = days * 2, ot = days * 2;
+  document.getElementById('calc-days').innerHTML = days + '<span class="unit"> 天</span>';
+  document.getElementById('calc-desc').innerHTML = `注意！<strong>${item}</strong> 等价于你<br>连续搬砖 <span style="color:var(--danger);font-weight:800;">${days} 天</span>、<br>早起挤 <span style="color:var(--danger);font-weight:800;">${trips} 次</span> 早高峰喵~<br><br><span style="font-size:18px;">🤔 你确定这值得吗？</span>`;
+  document.getElementById('calc-commute').textContent = trips;
+  document.getElementById('calc-overtime').textContent = ot;
+  document.getElementById('calc-life').textContent = days;
+  out.classList.add('show');
+  const btn = document.getElementById('btn-cooldown');
+  const active = APP.cooldowns.find(c => c.item === item && new Date(c.endTime) > new Date());
+  if (active) {
+    btn.className = 'btn-cooldown locked';
+    btn.innerHTML = '⏳ 冷静中… 还剩 ' + Math.floor(Math.max(0, new Date(active.endTime) - new Date()) / 3600000) + ' 小时';
+    btn.onclick = null;
+  } else { btn.className = 'btn-cooldown'; btn.textContent = '🧊 开启 48 小时冷静期'; btn.onclick = startCooldown; }
+}
+function startCooldown() {
+  const item = document.getElementById('calc-item').value.trim();
+  const price = parseFloat(document.getElementById('calc-price').value) || 0;
+  if (!item || price <= 0) { toast('先输入商品和价格喵~', 'warning'); return; }
+  if (APP.cooldowns.find(c => c.item === item && new Date(c.endTime) > new Date())) { toast('已经在冷静期了喵~', 'warning'); return; }
+  APP.cooldowns.push({ id: uid(), item, price, startTime: nowISO(), endTime: new Date(Date.now() + 48 * 3600000).toISOString() });
+  save(); toast('🧊 48小时冷静期已开启！'); autoCalc(); checkAchievements();
+}
+
+function openSalaryModal() { document.getElementById('sal-monthly').value = APP.salary.monthly || ''; document.getElementById('sal-daily').value = APP.salary.daily || ''; document.getElementById('salary-modal').classList.add('show'); }
+function autoCalcDaily() { document.getElementById('sal-daily').value = Math.round((parseFloat(document.getElementById('sal-monthly').value) || 0) / 21.75); }
+function saveSalary() {
+  const m = parseFloat(document.getElementById('sal-monthly').value) || 0, d = parseFloat(document.getElementById('sal-daily').value) || Math.round(m / 21.75);
+  if (d <= 0 && m <= 0) { toast('请设置薪资喵~', 'warning'); return; }
+  APP.salary.daily = d; APP.salary.monthly = m || Math.round(d * 21.75);
+  save(); document.getElementById('salary-modal').classList.remove('show'); toast('💼 薪资已保存'); renderCalc();
+}
+
+// ==================== AI CAT CHAT ====================
+function renderAI() {
+  const area = document.getElementById('chat-area');
+  if (APP.aiHistory.length === 0) {
+    area.innerHTML = '<div class="chat-bubble ai">喵~ 想买什么东西呀？尽管告诉我，让本喵帮你清醒清醒 😏<div class="bubble-time">刚刚</div></div>';
+  } else {
+    area.innerHTML = APP.aiHistory.map(h => `<div class="chat-bubble ${h.role}">${h.content}<div class="bubble-time">${new Date(h.timestamp).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}</div></div>`).join('');
+    area.scrollTop = area.scrollHeight;
+  }
+  document.getElementById('snark-level').value = APP.settings.snarkLevel;
+  updateSnarkLevel();
+  document.getElementById('pingti-bar').classList.remove('show');
+}
+function sendChat() {
+  const input = document.getElementById('chat-input'), msg = input.value.trim();
+  if (!msg) return;
+  setCatMood('smug');
+  APP.aiHistory.push({ id: uid(), role: 'user', content: msg, timestamp: nowISO() });
+  const result = genSnark(msg);
+  lastPingti = result;
+  APP.aiHistory.push({ id: uid(), role: 'ai', content: result.text, timestamp: nowISO() });
+  const ptBar = document.getElementById('pingti-bar');
+  if (result.pingti) { ptBar.textContent = result.pingti; ptBar.classList.add('show'); }
+  else ptBar.classList.remove('show');
+  save(); input.value = ''; renderAI();
+  const moods = ['', 'happy', 'happy', 'smug', 'angry', 'angry'];
+  setTimeout(() => setCatMood(moods[APP.settings.snarkLevel] || 'happy'), 1200);
+}
+function showPingti() { if (lastPingti?.pingti) toast(lastPingti.pingti.replace('🐟 平替：', ''), 'success'); }
+
+// ==================== WISHES ====================
+function renderWishes() {
+  const c = document.getElementById('wishes-container');
+  if (APP.wishes.length === 0) { c.innerHTML = '<div class="empty-state"><span class="empty-icon">🌟</span>还没有愿望目标喵~<br>设定一个真正想要的东西吧</div>'; }
+  else {
+    c.innerHTML = APP.wishes.map(w => {
+      const pct = Math.min(100, Math.round((APP.balance / w.target) * 100));
+      return `<div class="wish-card card"><button class="delete-wish" onclick="deleteWish('${w.id}')">✕</button>
+        <div class="top-row"><span class="wish-title">${w.name}</span><div class="wish-numbers"><div class="current">${fm(APP.balance)}</div><div class="target">/ ${fm(w.target)}</div></div></div>
+        <div class="wish-progress-outer"><div class="wish-progress-inner" style="width:${pct}%"></div></div>
+        <div class="bottom-row"><span>${pct}% 完成</span><span>${pct >= 100 ? '🎉 达成！' : '还差 '+fm(Math.max(0,w.target-APP.balance))}</span></div></div>`;
+    }).join('');
+  }
+}
+function openWishModal() { document.getElementById('wish-name').value = ''; document.getElementById('wish-target').value = ''; document.getElementById('wish-modal').classList.add('show'); setTimeout(() => document.getElementById('wish-name').focus(), 350); }
+function addWish() {
+  const name = document.getElementById('wish-name').value.trim(), target = parseFloat(document.getElementById('wish-target').value) || 0;
+  if (!name) { toast('填一下愿望名称喵~', 'warning'); return; }
+  if (target <= 0) { toast('金额不太对喵~', 'warning'); return; }
+  APP.wishes.push({ id: uid(), name, target, saved: 0, createdAt: nowISO() });
+  save(); document.getElementById('wish-modal').classList.remove('show'); toast('🌟 愿望已设定！'); renderWishes();
+  if (APP.balance >= target) { setTimeout(() => { spawnConfetti(); toast('🎉 你的小金库已经够实现这个愿望了喵！'); }, 600); }
+}
+function deleteWish(id) { if (!confirm('删除这个愿望喵？')) return; APP.wishes = APP.wishes.filter(w => w.id !== id); save(); renderWishes(); }
+
+// ==================== VAULT ====================
+function renderVault() {
+  document.getElementById('vault-balance').textContent = fm(APP.balance);
+  const mk = monthKey(), monthRecs = APP.records.filter(r => r.date.startsWith(mk));
+  document.getElementById('v-stat-month').textContent = monthRecs.length;
+  document.getElementById('v-stat-total').textContent = fm(APP.stats.totalSaved);
+  document.getElementById('v-stat-best').textContent = fm(APP.stats.bestDayAmount);
+  setTimeout(drawMonthlyChart, 100);
+}
+
+// ==================== ACHIEVEMENTS PAGE ====================
+function showAchievements() {
+  renderAchievementsPage();
+  const page = document.getElementById('page-achievements');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  page.classList.add('active');
+  document.querySelector('main').scrollTop = 0;
+  // Reset nav
+  document.querySelectorAll('#bottom-nav .nav-item').forEach(n => n.classList.remove('active'));
+}
+function renderAchievementsPage() {
+  const rank = getRank();
+  document.getElementById('rank-icon').textContent = rank.icon;
+  document.getElementById('rank-title').textContent = rank.name + ' · 省钱' + (RANKS.indexOf(rank) > 0 ? '达人' : '新手');
+  const nextRank = RANKS[RANKS.indexOf(rank) + 1];
+  if (nextRank) {
+    const pct = Math.min(100, Math.round((APP.stats.totalSaved / nextRank.min) * 100));
+    document.getElementById('rank-next').textContent = '还需 ' + fm(Math.max(0, nextRank.min - APP.stats.totalSaved)) + ' 升到 ' + nextRank.icon + ' ' + nextRank.name;
+    document.getElementById('rank-progress').style.width = pct + '%';
+  } else { document.getElementById('rank-next').textContent = '🏆 已达最高等级喵！'; document.getElementById('rank-progress').style.width = '100%'; }
+  document.getElementById('achievement-grid').innerHTML = ACHIEVEMENTS.map(a => {
+    const unlocked = APP.achievements.find(ua => ua.id === a.id);
+    return `<div class="achievement-item card ${unlocked ? 'unlocked' : ''}"><div class="ach-icon">${a.icon}</div><div class="ach-name">${a.name}</div><div class="ach-desc">${unlocked ? '✅ '+new Date(unlocked.unlockedAt).toLocaleDateString('zh-CN') : '🔒 '+a.desc}</div></div>`;
+  }).join('');
+}
+
+// ==================== ONBOARDING ====================
+let obStep = 0;
+const OB = [
+  { icon: '🐱', title: '欢迎来到反转记账', desc: '我是清醒猫~<br>一只帮你对抗冲动消费的猫猫<br>忍住不买 = 反向赚钱 🐾', input: '输入你的昵称', key: 'name' },
+  { icon: '💼', title: '设置你的薪资', desc: '用于搬砖换算器<br>看看每次忍住为你省了多少小鱼干~', input: '输入月薪（元）', key: 'salary' },
+  { icon: '🌟', title: '设定一个愿望', desc: '省下来的小鱼干要去哪？<br>设定一个真正想要的目标吧', input: '愿望（如：年底去冰岛）', key: 'wish' },
+];
+function initOnboarding() {
+  if (APP.user.onboarded) { document.getElementById('onboarding').classList.add('hidden'); return; }
+  document.getElementById('onboarding').classList.remove('hidden'); renderObStep();
+}
+function renderObStep() {
+  const s = OB[obStep];
+  document.getElementById('ob-icon').textContent = s.icon;
+  document.getElementById('ob-title').textContent = s.title;
+  document.getElementById('ob-desc').innerHTML = s.desc;
+  document.getElementById('ob-input').placeholder = s.input;
+  document.getElementById('ob-input').value = '';
+  document.getElementById('ob-input').type = s.key === 'salary' ? 'number' : 'text';
+  document.querySelectorAll('#ob-dots .onboard-dot').forEach((d, i) => d.classList.toggle('active', i === obStep));
+  document.getElementById('ob-btn').textContent = obStep === 2 ? '🐾 开始使用' : '下一步 →';
+}
+function onboardNext() {
+  const val = document.getElementById('ob-input').value.trim(), key = OB[obStep].key;
+  if (key === 'name' && val) APP.user.name = val;
+  if (key === 'salary' && val) { const m = parseFloat(val) || 0; APP.salary.monthly = m; APP.salary.daily = Math.round(m / 21.75); }
+  if (key === 'wish' && val) APP._tempWish = val;
+  if (obStep < 2) { obStep++; renderObStep(); } else finishOnboarding();
+}
+function skipOnboarding() { finishOnboarding(); }
+function finishOnboarding() { APP.user.onboarded = true; save(); document.getElementById('onboarding').classList.add('hidden'); renderHome(); toast('🐱 欢迎！反转记账陪你一起省钱喵~'); }
+
+// ==================== THEME ====================
+function toggleTheme() {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  APP.settings.theme = next; save();
+  document.querySelector('.theme-toggle').textContent = next === 'dark' ? '🌛' : '🌞';
+  initParticles();
+  toast(next === 'dark' ? '🌛 夜间暖紫模式' : '🌞 日间奶油模式');
+}
+
+// ==================== SHARE ====================
+function shareDetox() {
+  const canvas = document.getElementById('share-canvas'), c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+  const grad = c.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#FFF5F0'); grad.addColorStop(1, '#FFE8E0');
+  c.fillStyle = grad; c.fillRect(0, 0, w, h);
+  c.fillStyle = 'rgba(255,123,124,0.06)'; c.beginPath(); c.arc(280, 80, 140, 0, Math.PI * 2); c.fill();
+  c.beginPath(); c.arc(60, 420, 90, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#FF7B7C'; c.font = 'bold 24px sans-serif'; c.textAlign = 'center';
+  c.fillText('🐱 反转记账', w / 2, 55);
+  c.fillStyle = '#4A3535'; c.font = 'bold 17px sans-serif';
+  wrapText(c, getDetox(), w / 2, 130, 320, 28);
+  c.fillStyle = '#8B7373'; c.font = '14px sans-serif';
+  c.fillText('累计省钱 ' + fm(APP.stats.totalSaved) + ' · 忍住 ' + APP.stats.totalResisted + ' 次', w / 2, 260);
+  c.fillStyle = 'rgba(255,123,124,0.1)'; c.fillRect(w / 2 - 50, 320, 100, 100);
+  c.fillStyle = '#BAAAA5'; c.font = '10px sans-serif'; c.fillText('扫码体验反转记账', w / 2, 375);
+  c.fillStyle = '#C4A8D4'; c.font = '12px sans-serif'; c.fillText('忍住不买 = 反向赚钱 🐾', w / 2, 470);
+  document.getElementById('share-overlay').classList.add('show');
+}
+function wrapText(ctx, text, x, y, mw, lh) {
+  let line = '', cy = y;
+  for (let i = 0; i < text.length; i++) {
+    const test = line + text[i];
+    if (ctx.measureText(test).width > mw && line.length > 0) { ctx.fillText(line, x, cy); line = text[i]; cy += lh; }
+    else line = test;
+  }
+  ctx.fillText(line, x, cy);
+}
+
+// ==================== MISC ====================
+function closeModal(e, id) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove('show'); }
+function exportData() {
+  const blob = new Blob([JSON.stringify(APP, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = '反转记账_备份_' + today() + '.json'; a.click();
+  toast('📤 数据已导出');
+}
+function clearAllData() {
+  if (!confirm('⚠️ 确定清除所有数据？不可恢复喵！')) return;
+  if (!confirm('再确认一次？')) return;
+  APP = JSON.parse(JSON.stringify(DEFAULT_DATA));
+  save(); renderHome(); renderCalc(); renderAI(); renderWishes(); renderVault();
+  toast('🗑 数据已清除');
+}
+
+// ==================== SERVICE WORKER ====================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ==================== NOTIFICATION REMINDER ====================
+const REMINDER_MESSAGES = [
+  '🐱 喵~ 今天忍住消费了吗？快来打卡吧！',
+  '💰 别忘了记录今天省了多少钱哦~',
+  '🐾 今天的你，又比昨天更清醒了吗？',
+  '🌟 你的愿望还在等你哦，快来存钱吧！',
+  '🪙 叮！每日反向记账时间到！',
+  '😼 本喵在等你打卡呢，快来看看今天省了多少~',
+];
+
+function requestNotificationPermission() {
+  if ('Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission();
+  }
+}
+
+function getReminderMsg() {
+  return REMINDER_MESSAGES[new Date().getDate() % REMINDER_MESSAGES.length];
+}
+
+function updateReminderStatus() {
+  const status = document.getElementById('reminder-status');
+  const toggle = document.getElementById('reminder-toggle');
+  const timeInput = document.getElementById('reminder-time');
+  const s = APP.settings.reminder || { enabled: false, hour: 20, minute: 0 };
+
+  if (s.enabled && 'Notification' in window && Notification.permission === 'granted') {
+    status.textContent = '已开启 · 每天 ' + String(s.hour).padStart(2,'0') + ':' + String(s.minute).padStart(2,'0');
+    if (toggle) toggle.checked = true;
+    if (timeInput) timeInput.value = String(s.hour).padStart(2,'0') + ':' + String(s.minute).padStart(2,'0');
+  } else if (s.enabled && Notification.permission !== 'granted') {
+    status.textContent = '需允许通知权限';
+    if (toggle) toggle.checked = false;
+  } else {
+    status.textContent = '未开启';
+    if (toggle) toggle.checked = false;
+  }
+
+  // Update toggle visual
+  const bg = document.getElementById('toggle-bg');
+  const dot = document.getElementById('toggle-dot');
+  if (bg && dot) {
+    if (toggle && toggle.checked) {
+      bg.style.background = 'var(--primary)';
+      dot.style.left = '25px';
+    } else {
+      bg.style.background = 'var(--border)';
+      dot.style.left = '3px';
+    }
+  }
+}
+
+function openReminderModal() {
+  requestNotificationPermission();
+  if (!APP.settings.reminder) {
+    APP.settings.reminder = { enabled: false, hour: 20, minute: 0 };
+  }
+  updateReminderStatus();
+  document.getElementById('reminder-modal').classList.add('show');
+}
+
+function toggleReminder() {
+  if (!APP.settings.reminder) APP.settings.reminder = { enabled: false, hour: 20, minute: 0 };
+  const enabled = document.getElementById('reminder-toggle').checked;
+
+  if (enabled && 'Notification' in window && Notification.permission === 'default') {
+    Notification.requestPermission().then(perm => {
+      APP.settings.reminder.enabled = perm === 'granted';
+      save(); updateReminderStatus();
+      if (perm === 'granted') toast('🔔 提醒已开启！');
+      else toast('需要允许通知权限才能提醒哦', 'warning');
+    });
+  } else if (enabled && Notification.permission === 'denied') {
+    toast('请在浏览器设置中允许通知权限', 'warning');
+    document.getElementById('reminder-toggle').checked = false;
+    updateReminderStatus();
+  } else {
+    APP.settings.reminder.enabled = enabled;
+    save(); updateReminderStatus();
+    if (enabled) toast('🔔 提醒已开启！');
+  }
+}
+
+function saveReminderSettings() {
+  if (!APP.settings.reminder) APP.settings.reminder = { enabled: false, hour: 20, minute: 0 };
+  const val = document.getElementById('reminder-time').value;
+  if (val) {
+    const [h, m] = val.split(':').map(Number);
+    APP.settings.reminder.hour = h;
+    APP.settings.reminder.minute = m;
+    save(); updateReminderStatus();
+  }
+}
+
+// Check every minute if it's reminder time
+function checkReminder() {
+  const s = APP.settings.reminder;
+  if (!s || !s.enabled) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+  const now = new Date();
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+  const remindMin = s.hour * 60 + s.minute;
+
+  // Fire if within the same minute
+  if (nowMin === remindMin && now.getSeconds() < 60) {
+    const lastKey = 'last_remind_date';
+    const today = new Date().toDateString();
+    if (localStorage.getItem(lastKey) !== today) {
+      localStorage.setItem(lastKey, today);
+      new Notification('反转记账 🐱', {
+        body: getReminderMsg(),
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="80">🐱</text></svg>',
+        tag: 'daily-reminder',
+        requireInteraction: true,
+        vibrate: [200, 100, 200]
+      });
+    }
+  }
+}
+setInterval(checkReminder, 60000); // Check every minute
+
+// ==================== GLOBAL EVENTS ====================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelectorAll('.modal-backdrop.show, .modal-center.show').forEach(m => m.classList.remove('show'));
+    document.getElementById('share-overlay').classList.remove('show');
+  }
+});
+
+// Paw ripple on main button click
+document.getElementById('btn-resist').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  spawnPawRipple(rect.left + rect.width / 2, rect.top + rect.height / 2);
+});
+
+// ==================== INIT ====================
+function init() {
+  document.documentElement.setAttribute('data-theme', APP.settings.theme);
+  document.querySelector('.theme-toggle').textContent = APP.settings.theme === 'dark' ? '🌛' : '🌞';
+  initParticles(); animateParticles();
+  initOnboarding();
+  renderHome(); renderCalc(); renderAI(); renderWishes(); renderVault();
+  renderAchievementsPage();
+  updateStreak(); save();
+  requestNotificationPermission();
+  checkReminder();
+  window.addEventListener('resize', () => { resizeCanvas(); if (curPage === 4) setTimeout(drawMonthlyChart, 200); });
+}
+
+init();
+console.log('🐱 反转记账 V3 — 猫猫主题');
+console.log('🌸 暖系奶油配色 | 🐱 CSS猫猫角色 | 🐾 猫爪动效 | 🐟 小鱼干金币');
+</script>
+</body>
+</html>
